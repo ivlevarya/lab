@@ -2,6 +2,8 @@
 
 #include "catch.hpp"
 #include "Student.h"
+#include "StudentRegistry.h"
+#include "StudentExceptions.h"
 
 #include <stdexcept>
 #include <string>
@@ -144,6 +146,85 @@ TEST_CASE("Student rejects a reference date before birth", "[student]") {
     REQUIRE_THROWS_AS(
         student.calculateAge("2006-04-11"),
         std::invalid_argument
+    );
+}
+
+TEST_CASE("Registry starts empty", "[registry]") {
+    StudentRegistry registry;
+
+    REQUIRE(registry.getStudents().empty());
+}
+
+TEST_CASE("Registry registers and finds students by ID", "[registry]") {
+    StudentRegistry registry;
+
+    registry.registerStudent(
+        Student(10, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+
+    registry.registerStudent(
+        Student(20, "Petrov", "Ivan", "2005-09-23", 2023)
+    );
+
+    REQUIRE(registry.getStudents().size() == 2);
+
+    const Student& found = registry.findStudentById(20);
+
+    REQUIRE(found.getId() == 20);
+    REQUIRE(found.getLastName() == "Petrov");
+    REQUIRE(found.getFirstName() == "Ivan");
+}
+
+TEST_CASE("Registry allows matching names with different IDs", "[registry]") {
+    StudentRegistry registry;
+
+    registry.registerStudent(
+        Student(1, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+
+    registry.registerStudent(
+        Student(2, "Ivanova", "Anna", "2005-09-23", 2023)
+    );
+
+    REQUIRE(registry.getStudents().size() == 2);
+    REQUIRE(registry.findStudentById(1).getId() == 1);
+    REQUIRE(registry.findStudentById(2).getId() == 2);
+}
+
+TEST_CASE("Registry rejects duplicate IDs without changing data", "[registry]") {
+    StudentRegistry registry;
+
+    registry.registerStudent(
+        Student(1, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+
+    REQUIRE_THROWS_AS(
+        registry.registerStudent(
+            Student(1, "Petrov", "Ivan", "2005-09-23", 2023)
+        ),
+        DuplicateStudentException
+    );
+
+    REQUIRE(registry.getStudents().size() == 1);
+    REQUIRE(registry.findStudentById(1).getLastName() == "Ivanova");
+    REQUIRE(registry.findStudentById(1).getFirstName() == "Anna");
+}
+
+TEST_CASE("Registry reports a missing student", "[registry]") {
+    StudentRegistry registry;
+
+    registry.registerStudent(
+        Student(1, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+
+    REQUIRE_THROWS_AS(
+        registry.findStudentById(99),
+        StudentNotFoundException
+    );
+
+    REQUIRE_THROWS_WITH(
+        registry.findStudentById(99),
+        "Student with ID 99 was not found."
     );
 }
 
