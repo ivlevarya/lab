@@ -1,3 +1,4 @@
+#include "Billing.h"
 #include "Inventory.h"
 #include "Schedule.h"
 #include "Service.h"
@@ -26,6 +27,7 @@ using namespace workshop;
     } while (false)
 int main()
 {
+#include "billing.inc"
 #include "inventory.inc"
 #include "schedule.inc"
 #include "service.inc"
