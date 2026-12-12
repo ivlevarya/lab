@@ -7,8 +7,11 @@
 #include "ConsoleApplication.h"
 #include "AcademicGroup.h"
 #include "GroupExceptions.h"
-#include <sstream>
+#include "Teacher.h"
+#include "TeacherExceptions.h"
 
+#include <limits>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -719,6 +722,143 @@ TEST_CASE("Console handles input ending during group commands", "[console][group
         REQUIRE(registry.getGroups().empty());
         REQUIRE(output.str().find("Goodbye!") != std::string::npos);
     }
+}
+TEST_CASE("Teacher stores its data and starts with no assigned hours", "[teacher]") {
+    Teacher teacher(1, "Petrov", "Ivan", "1990-05-20", "Mathematics", 20);
+
+    REQUIRE(teacher.getId() == 1);
+    REQUIRE(teacher.getSpecialization() == "Mathematics");
+    REQUIRE(teacher.getMaxWeeklyHours() == 20);
+    REQUIRE(teacher.getAssignedWeeklyHours() == 0);
+    REQUIRE(teacher.getAvailableWeeklyHours() == 20);
+    REQUIRE(teacher.getFirstName() == "Ivan");
+    REQUIRE(teacher.getRole() == "Teacher");
+}
+
+TEST_CASE("Teacher rejects invalid settings", "[teacher]") {
+    REQUIRE_THROWS_AS(
+        Teacher(0, "Petrov", "Ivan", "1990-05-20", "Mathematics", 20),
+        std::invalid_argument
+    );
+
+    REQUIRE_THROWS_AS(
+        Teacher(-1, "Petrov", "Ivan", "1990-05-20", "Mathematics", 20),
+        std::invalid_argument
+    );
+
+    REQUIRE_THROWS_AS(
+        Teacher(1, "Petrov", "Ivan", "1990-05-20", "", 20),
+        std::invalid_argument
+    );
+
+    REQUIRE_THROWS_AS(
+        Teacher(1, "Petrov", "Ivan", "1990-05-20", " \t", 20),
+        std::invalid_argument
+    );
+
+    REQUIRE_THROWS_AS(
+        Teacher(1, "Petrov", "Ivan", "1990-05-20", "Mathematics", 0),
+        std::invalid_argument
+    );
+
+    REQUIRE_THROWS_AS(
+        Teacher(1, "Petrov", "Ivan", "1990-05-20", "Mathematics", -1),
+        std::invalid_argument
+    );
+}
+
+TEST_CASE("Teacher accumulates assigned teaching hours", "[teacher]") {
+    Teacher teacher(1, "Petrov", "Ivan", "1990-05-20", "Mathematics", 20);
+
+    teacher.assignTeachingHours(8);
+    teacher.assignTeachingHours(4);
+
+    REQUIRE(teacher.getAssignedWeeklyHours() == 12);
+    REQUIRE(teacher.getAvailableWeeklyHours() == 8);
+}
+
+TEST_CASE("Teacher rejects non-positive assignments without changing its load", "[teacher]") {
+    Teacher teacher(1, "Petrov", "Ivan", "1990-05-20", "Mathematics", 20);
+    teacher.assignTeachingHours(8);
+
+    REQUIRE_THROWS_AS(
+        teacher.assignTeachingHours(0), std::invalid_argument
+    );
+    REQUIRE_THROWS_AS(
+        teacher.assignTeachingHours(-1), std::invalid_argument
+    );
+
+    REQUIRE(teacher.getAssignedWeeklyHours() == 8);
+    REQUIRE(teacher.getAvailableWeeklyHours() == 12);
+}
+
+TEST_CASE("Teacher rejects excessive loads without changing its assigned hours", "[teacher]") {
+    Teacher teacher(1, "Petrov", "Ivan", "1990-05-20", "Mathematics", 20);
+    teacher.assignTeachingHours(18);
+
+    REQUIRE_THROWS_AS(
+        teacher.assignTeachingHours(3),
+        TeachingLoadExceededException
+    );
+
+    REQUIRE_THROWS_AS(
+        teacher.assignTeachingHours(std::numeric_limits<int>::max()),
+        TeachingLoadExceededException
+    );
+
+    REQUIRE(teacher.getAssignedWeeklyHours() == 18);
+    REQUIRE(teacher.getAvailableWeeklyHours() == 2);
+}
+
+TEST_CASE("Teacher releases hours and can reuse its full capacity", "[teacher]") {
+    Teacher teacher(1, "Petrov", "Ivan", "1990-05-20", "Mathematics", 20);
+    teacher.assignTeachingHours(12);
+
+    teacher.releaseTeachingHours(5);
+
+    REQUIRE(teacher.getAssignedWeeklyHours() == 7);
+    REQUIRE(teacher.getAvailableWeeklyHours() == 13);
+
+    teacher.releaseTeachingHours(7);
+
+    REQUIRE(teacher.getAssignedWeeklyHours() == 0);
+    REQUIRE(teacher.getAvailableWeeklyHours() == 20);
+
+    teacher.assignTeachingHours(20);
+
+    REQUIRE(teacher.getAssignedWeeklyHours() == 20);
+    REQUIRE(teacher.getAvailableWeeklyHours() == 0);
+}
+
+TEST_CASE("Teacher rejects invalid releases without changing its load", "[teacher]") {
+    Teacher teacher(1, "Petrov", "Ivan", "1990-05-20", "Mathematics", 20);
+    teacher.assignTeachingHours(8);
+
+    REQUIRE_THROWS_AS(
+        teacher.releaseTeachingHours(0), std::invalid_argument
+    );
+    REQUIRE_THROWS_AS(
+        teacher.releaseTeachingHours(-1), std::invalid_argument
+    );
+    REQUIRE_THROWS_AS(
+        teacher.releaseTeachingHours(9), std::invalid_argument
+    );
+
+    REQUIRE(teacher.getAssignedWeeklyHours() == 8);
+    REQUIRE(teacher.getAvailableWeeklyHours() == 12);
+}
+
+TEST_CASE("Person provides different roles for students and teachers", "[person][polymorphism]") {
+Student student(10, "Ivanova", "Anna", "2006-04-12", 2024);
+Teacher teacher(1, "Petrov", "Ivan", "1990-05-20", "Mathematics", 20);
+
+const Person* people[] = { &student, &teacher };
+
+REQUIRE(people[0]->getRole() == "Student");
+REQUIRE(people[1]->getRole() == "Teacher");
+REQUIRE(people[1]->getLastName() == "Petrov");
+REQUIRE(people[1]->calculateAge("2026-05-19") == 35);
+REQUIRE(people[1]->calculateAge("2026-05-20") == 36);
 }
 
 int main(int argc, char* argv[]) {

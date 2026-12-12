@@ -57,3 +57,7 @@ target_link_libraries(student_tests PRIVATE
 target_sources(student_core PRIVATE
     ISS/ISS/src/AcademicGroup.cpp
 )
+
+target_sources(student_core PRIVATE
+    ISS/ISS/src/Teacher.cpp
+)
