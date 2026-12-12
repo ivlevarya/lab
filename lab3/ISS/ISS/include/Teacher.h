@@ -26,7 +26,6 @@ public:
     int getMaxWeeklyHours() const;
     int getAssignedWeeklyHours() const;
     int getAvailableWeeklyHours() const;
-
     void assignTeachingHours(int hours);
     void releaseTeachingHours(int hours);
 
