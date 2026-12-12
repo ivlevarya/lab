@@ -1,0 +1,97 @@
+name: Workshop
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'lab2/**'
+      - '.github/workflows/lab2.yml'
+    tags: ['lab2-v*']
+  pull_request:
+    paths:
+      - 'lab2/**'
+      - '.github/workflows/lab2.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Tests, coverage, and static analysis
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: lab2
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install coverage and static analysis tools
+        run: python -m pip install gcovr==8.9 cppcheck==1.5.3
+      - name: Build with coverage
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -O0 -g"
+          cmake --build build --parallel 2
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+      - name: Verify line coverage above 90 percent
+        run: |
+          gcovr --root . --filter 'src/' --exclude 'src/main\.cpp$' \
+            --txt --json-summary build/coverage.json build
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          coverage = json.loads(Path("build/coverage.json").read_text())
+          if coverage["line_covered"] * 10 <= coverage["line_total"] * 9:
+              raise SystemExit("Expected more than 90% line coverage")
+          PY
+      - name: Run Cppcheck
+        run: cppcheck --std=c++14 --enable=warning,performance,portability --error-exitcode=1 src/
+
+  windows:
+    name: Build and package Windows x64
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: lab2
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and test
+        run: |
+          cmake -S . -B build -A x64
+          cmake --build build --config Release --parallel 2
+          ctest --test-dir build -C Release --output-on-failure --no-tests=error
+      - name: Package and test the extracted executable
+        run: |
+          New-Item -ItemType Directory -Path package
+          Compress-Archive -Path build/Release/Workshop.exe, README.md -DestinationPath package/workshop-windows-x64.zip
+          Expand-Archive -Path package/workshop-windows-x64.zip -DestinationPath package/smoke
+          '0' | & ./package/smoke/Workshop.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: workshop-windows-x64
+          path: lab2/package/workshop-windows-x64.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish workshop release
+    needs: [quality, windows]
+    if: startsWith(github.ref, 'refs/tags/lab2-v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: workshop-windows-x64
+      - name: Publish Windows archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" workshop-windows-x64.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Workshop $GITHUB_REF_NAME" \
+            --notes "Extract the archive and run Workshop.exe on Windows x64."
