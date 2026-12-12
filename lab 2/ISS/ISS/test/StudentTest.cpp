@@ -509,6 +509,218 @@ TEST_CASE("Academic group reports removal of a missing member", "[group]") {
     REQUIRE(group.hasStudent(10));
 }
 
+TEST_CASE("Registry creates and finds academic groups", "[registry][group]") {
+    StudentRegistry registry;
+    REQUIRE(registry.getGroups().empty());
+
+    registry.createGroup("CS-A", 2);
+
+    REQUIRE(registry.getGroups().size() == 1);
+    REQUIRE(registry.findGroupByCode("CS-A").getCapacity() == 2);
+
+    REQUIRE_THROWS_AS(
+        registry.findGroupByCode("missing"),
+        GroupNotFoundException
+    );
+}
+
+TEST_CASE("Registry preserves groups after duplicate or invalid creation", "[registry][group]") {
+    StudentRegistry registry;
+    registry.createGroup("CS-A", 2);
+
+    REQUIRE_THROWS_AS(
+        registry.createGroup("CS-A", 99),
+        DuplicateGroupException
+    );
+
+    REQUIRE_THROWS_AS(
+        registry.createGroup("CS-B", 0),
+        std::invalid_argument
+    );
+
+    REQUIRE(registry.getGroups().size() == 1);
+    REQUIRE(registry.findGroupByCode("CS-A").getCapacity() == 2);
+
+    REQUIRE_THROWS_AS(
+        registry.findGroupByCode("CS-B"),
+        GroupNotFoundException
+    );
+}
+
+TEST_CASE("Registry assigns only registered students", "[registry][group]") {
+    StudentRegistry registry;
+    registry.createGroup("CS-A", 2);
+
+    REQUIRE_THROWS_AS(
+        registry.assignStudentToGroup(99, "CS-A"),
+        StudentNotFoundException
+    );
+
+    REQUIRE(registry.findGroupByCode("CS-A").getStudentIds().empty());
+}
+
+TEST_CASE("Registry permits only one current group per student", "[registry][group]") {
+    StudentRegistry registry;
+    registry.registerStudent(
+        Student(10, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+
+    registry.createGroup("CS-A", 2);
+    registry.createGroup("CS-B", 2);
+    registry.assignStudentToGroup(10, "CS-A");
+
+    REQUIRE(registry.findGroupByCode("CS-A").hasStudent(10));
+
+    REQUIRE_THROWS_AS(
+        registry.assignStudentToGroup(10, "CS-B"),
+        StudentAlreadyInGroupException
+    );
+
+    REQUIRE_THROWS_AS(
+        registry.assignStudentToGroup(10, "CS-A"),
+        StudentAlreadyInGroupException
+    );
+
+    REQUIRE(registry.findGroupByCode("CS-A").getStudentIds().size() == 1);
+    REQUIRE(registry.findGroupByCode("CS-B").getStudentIds().empty());
+}
+
+TEST_CASE("Registry rejects assignment to an unknown group", "[registry][group]") {
+    StudentRegistry registry;
+    registry.registerStudent(
+        Student(10, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+    registry.createGroup("CS-A", 2);
+
+    REQUIRE_THROWS_AS(
+        registry.assignStudentToGroup(10, "missing"),
+        GroupNotFoundException
+    );
+
+    REQUIRE(registry.findGroupByCode("CS-A").getStudentIds().empty());
+}
+
+TEST_CASE("Registry preserves membership when a group is full", "[registry][group]") {
+    StudentRegistry registry;
+    registry.registerStudent(
+        Student(10, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+    registry.registerStudent(
+        Student(20, "Petrov", "Ivan", "2005-09-23", 2023)
+    );
+
+    registry.createGroup("CS-A", 1);
+    registry.assignStudentToGroup(10, "CS-A");
+
+    REQUIRE_THROWS_AS(
+        registry.assignStudentToGroup(20, "CS-A"),
+        GroupCapacityExceededException
+    );
+
+    REQUIRE(registry.findGroupByCode("CS-A").getStudentIds().size() == 1);
+    REQUIRE(registry.findGroupByCode("CS-A").hasStudent(10));
+    REQUIRE_FALSE(registry.findGroupByCode("CS-A").hasStudent(20));
+
+    registry.createGroup("CS-B", 1);
+    registry.assignStudentToGroup(20, "CS-B");
+
+    REQUIRE(registry.findGroupByCode("CS-B").hasStudent(20));
+}
+
+TEST_CASE("Registry preserves group membership as its collections grow", "[registry][group]") {
+    StudentRegistry registry;
+    registry.registerStudent(
+        Student(1, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+    registry.createGroup("CS-A", 1);
+    registry.assignStudentToGroup(1, "CS-A");
+
+    for (int id = 2; id <= 40; ++id) {
+        registry.registerStudent(
+            Student(id, "Petrov", "Ivan", "2005-09-23", 2023)
+        );
+        registry.createGroup("CS-" + std::to_string(id), 1);
+    }
+
+    REQUIRE(registry.findGroupByCode("CS-A").hasStudent(1));
+    REQUIRE(registry.findStudentById(1).getFirstName() ==
+        "Anna");
+}
+
+TEST_CASE("Console creates a group and shows its assigned students", "[console][group]") {
+    StudentRegistry registry;
+    registry.registerStudent(
+        Student(10, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+
+    std::istringstream input(
+        "5\nCS-A\n2\n6\n10\nCS-A\n7\nCS-A\n0\n"
+    );
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(registry.findGroupByCode("CS-A").hasStudent(10));
+    REQUIRE(output.str().find("Group created successfully.") != std::string::npos);
+    REQUIRE(output.str().find("Student assigned to group successfully.") != std::string::npos);
+    REQUIRE(output.str().find("Group: CS-A | Students: 1/2") != std::string::npos);
+    REQUIRE(output.str().find("ID: 10") != std::string::npos);
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console shows an empty group", "[console][group]") {
+    StudentRegistry registry;
+    std::istringstream input("5\nCS-A\n2\n7\nCS-A\n0\n");
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(output.str().find("No students in this group.") != std::string::npos);
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console reports group errors and continues running", "[console][group]") {
+    StudentRegistry registry;
+    registry.createGroup("CS-A", 1);
+
+    std::istringstream input(
+        "6\n99\nCS-A\n7\nmissing\n5\nCS-A\n2\n0\n"
+    );
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(output.str().find("Error: Student with ID 99 was not found.") != std::string::npos);
+    REQUIRE(output.str().find("Error: Group missing was not found.") != std::string::npos);
+    REQUIRE(output.str().find("Error: Group CS-A already exists.") != std::string::npos);
+    REQUIRE(registry.findGroupByCode("CS-A").getCapacity() == 1);
+    REQUIRE(registry.findGroupByCode("CS-A").getStudentIds().empty());
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console handles input ending during group commands", "[console][group]") {
+    const std::string inputs[] = {
+        "5\n", "5\nCS-A\n", "6\n", "6\n1\n", "7\n"
+    };
+
+    for (const std::string& script : inputs) {
+        INFO("Input script: " << script);
+
+        StudentRegistry registry;
+        std::istringstream input(script);
+        std::ostringstream output;
+        ConsoleApplication application(registry, input, output);
+
+        application.run();
+
+        REQUIRE(registry.getGroups().empty());
+        REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+    }
+}
+
 int main(int argc, char* argv[]) {
     return Catch::Session().run(argc, argv);
 }

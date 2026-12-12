@@ -19,6 +19,9 @@ void ConsoleApplication::printMenu() const {
             << "2. List students\n"
             << "3. Find student by ID\n"
             << "4. Calculate student age\n"
+            << "5. Create group\n"
+            << "6. Assign student to group\n"
+            << "7. Show group students\n"
             << "0. Exit\n";
 }
 
@@ -153,6 +156,15 @@ void ConsoleApplication::run() {
             case 4:
                 running = calculateAge();
                 break;
+            case 5:
+                running = createGroup();
+                break;
+            case 6:
+                running = assignStudentToGroup();
+                break;
+            case 7:
+                running = showGroupStudents();
+                break;
             default:
                 output_ << "Unknown menu option.\n";
                 break;
@@ -163,4 +175,57 @@ void ConsoleApplication::run() {
     }
 
     output_ << "Goodbye!\n";
+}
+
+bool ConsoleApplication::createGroup() {
+    std::string code;
+    int capacity;
+
+    if (!readText("Group code: ", code)
+        || !readInteger("Group capacity: ", capacity)) {
+        return false;
+    }
+
+    registry_.createGroup(code, capacity);
+    output_ << "Group created successfully.\n";
+    return true;
+}
+
+bool ConsoleApplication::assignStudentToGroup() {
+    int studentId;
+    std::string groupCode;
+
+    if (!readInteger("Student ID: ", studentId)
+        || !readText("Group code: ", groupCode)) {
+        return false;
+    }
+
+    registry_.assignStudentToGroup(studentId, groupCode);
+    output_ << "Student assigned to group successfully.\n";
+    return true;
+}
+
+bool ConsoleApplication::showGroupStudents() {
+    std::string code;
+
+    if (!readText("Group code: ", code)) {
+        return false;
+    }
+
+    const AcademicGroup& group = registry_.findGroupByCode(code);
+
+    output_ << "Group: " << group.getCode()
+        << " | Students: " << group.getStudentIds().size()
+        << '/' << group.getCapacity() << '\n';
+
+    if (group.getStudentIds().empty()) {
+        output_ << "No students in this group.\n";
+        return true;
+    }
+
+    for (int studentId : group.getStudentIds()) {
+        printStudent(registry_.findStudentById(studentId));
+    }
+
+    return true;
 }

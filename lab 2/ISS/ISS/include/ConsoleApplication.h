@@ -20,6 +20,9 @@ private:
     bool findStudent();
     bool calculateAge();
     void printStudent(const Student& student) const;
+    bool createGroup();
+    bool assignStudentToGroup();
+    bool showGroupStudents();
 
 public:
     ConsoleApplication(
