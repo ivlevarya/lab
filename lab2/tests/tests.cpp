@@ -1,5 +1,6 @@
 #include "Inventory.h"
 #include "Schedule.h"
+#include "Service.h"
 #include "Vehicle.h"
 #include <iostream>
 using namespace workshop;
@@ -27,5 +28,6 @@ int main()
 {
 #include "inventory.inc"
 #include "schedule.inc"
+#include "service.inc"
 #include "vehicle.inc"
 }
