@@ -3,6 +3,7 @@
 #include "Schedule.h"
 #include "Service.h"
 #include "Vehicle.h"
+#include "Workshop.h"
 #include <iostream>
 using namespace workshop;
 #define CHECK(expr)                                                                                \
@@ -32,4 +33,5 @@ int main()
 #include "schedule.inc"
 #include "service.inc"
 #include "vehicle.inc"
+#include "workshop.inc"
 }
