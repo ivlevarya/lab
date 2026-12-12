@@ -1,10 +1,11 @@
-name: Workshop
+name: Lab 2 - Workshop
 
 on:
   push:
     branches: ['**']
     paths:
       - 'lab2/**'
+      # The Lab 2 tests reuse this header.
       - 'lab1/task1/game/game/catch.hpp'
       - '.github/workflows/lab2.yml'
     tags: ['lab2-v*']
