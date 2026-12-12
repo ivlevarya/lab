@@ -34,3 +34,22 @@ add_test(
     NAME StudentTests
     COMMAND student_tests
 )
+add_library(student_cli
+    ISS/ISS/src/ConsoleApplication.cpp
+)
+
+target_link_libraries(student_cli PUBLIC
+    student_core
+)
+
+add_executable(student_system
+    ISS/ISS/src/main.cpp
+)
+
+target_link_libraries(student_system PRIVATE
+    student_cli
+)
+
+target_link_libraries(student_tests PRIVATE
+    student_cli
+)

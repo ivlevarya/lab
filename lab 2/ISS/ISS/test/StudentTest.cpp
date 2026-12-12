@@ -4,6 +4,8 @@
 #include "Student.h"
 #include "StudentRegistry.h"
 #include "StudentExceptions.h"
+#include "ConsoleApplication.h"
+#include <sstream>
 
 #include <stdexcept>
 #include <string>
@@ -228,6 +230,169 @@ TEST_CASE("Registry reports a missing student", "[registry]") {
     );
 }
 
+TEST_CASE("Console runs a complete student workflow", "[console]") {
+    StudentRegistry registry;
+    std::istringstream input(
+        "1\n10\nIvanova\nAnna\n2006-04-12\n2024\n"
+        "2\n3\n10\n4\n10\n2026-04-12\n0\n"
+    );
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(registry.getStudents().size() == 1);
+    REQUIRE(registry.findStudentById(10).getFirstName() == "Anna");
+    REQUIRE(output.str().find("Student registered successfully.") != std::string::npos);
+    REQUIRE(output.str().find("Registered students: 1") != std::string::npos);
+    REQUIRE(output.str().find("ID: 10") != std::string::npos);
+    REQUIRE(output.str().find("Role: Student") != std::string::npos);
+    REQUIRE(output.str().find("Age: 20") != std::string::npos);
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console lists an empty registry and handles unknown options", "[console]") {
+    StudentRegistry registry;
+    std::istringstream input("2\n9\n0\n");
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(output.str().find("No students registered.") != std::string::npos);
+    REQUIRE(output.str().find("Unknown menu option.") != std::string::npos);
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console retries invalid integer input", "[console]") {
+    StudentRegistry registry;
+    std::istringstream input("abc\n2147483648\n1x\n0\n");
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    const std::string message = "Please enter a valid integer.";
+    const auto firstError = output.str().find(message);
+    REQUIRE(firstError != std::string::npos);
+
+    const auto secondError = output.str().find(
+        message, firstError + message.size()
+    );
+    REQUIRE(secondError != std::string::npos);
+    REQUIRE(
+        output.str().find(message, secondError + message.size())
+        != std::string::npos
+    );
+    REQUIRE(output.str().find("Student ID:") == std::string::npos);
+    REQUIRE(registry.getStudents().empty());
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console reports duplicate IDs and preserves the registered student", "[console]") {
+    StudentRegistry registry;
+    registry.registerStudent(
+        Student(1, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+    std::istringstream input(
+        "1\n1\nPetrov\nIvan\n2005-09-23\n2023\n0\n"
+    );
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(registry.getStudents().size() == 1);
+    REQUIRE(registry.findStudentById(1).getFirstName() == "Anna");
+    REQUIRE(
+        output.str().find("Error: Student with ID 1 already exists.")
+        != std::string::npos
+    );
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console reports a missing student and returns to the menu", "[console]") {
+    StudentRegistry registry;
+    std::istringstream input("3\n99\n0\n");
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(
+        output.str().find("Error: Student with ID 99 was not found.")
+        != std::string::npos
+    );
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console validates dates before printing the age", "[console]") {
+    StudentRegistry registry;
+    registry.registerStudent(
+        Student(1, "Ivanova", "Anna", "2006-04-12", 2024)
+    );
+    std::istringstream input("4\n1\n2026-02-30\n0\n");
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(
+        output.str().find(
+            "Error: Invalid reference date. Expected YYYY-MM-DD."
+        ) != std::string::npos
+    );
+    REQUIRE(output.str().find("Age:") == std::string::npos);
+    REQUIRE(output.str().find("Goodbye!")
+        != std::string::npos);
+}
+
+TEST_CASE("Console rejects invalid student data without registering a student", "[console]") {
+    StudentRegistry registry;
+    std::istringstream input(
+        "1\n1\nIvanova\nAnna\n2006-02-30\n2024\n0\n"
+    );
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(registry.getStudents().empty());
+    REQUIRE(
+        output.str().find(
+            "Error: Invalid birth date. Expected YYYY-MM-DD."
+        ) != std::string::npos
+    );
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console handles input ending during student registration", "[console]") {
+    StudentRegistry registry;
+    std::istringstream input("1\n1\nIvanova\n");
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(registry.getStudents().empty());
+    REQUIRE(
+        output.str().find("Student registered successfully.")
+        == std::string::npos
+    );
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
+
+TEST_CASE("Console handles input ending at the menu", "[console]") {
+    StudentRegistry registry;
+    std::istringstream input("");
+    std::ostringstream output;
+    ConsoleApplication application(registry, input, output);
+
+    application.run();
+
+    REQUIRE(registry.getStudents().empty());
+    REQUIRE(output.str().find("Goodbye!") != std::string::npos);
+}
 int main(int argc, char* argv[]) {
     return Catch::Session().run(argc, argv);
 }
