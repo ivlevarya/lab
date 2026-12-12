@@ -5,11 +5,13 @@ on:
     branches: ['**']
     paths:
       - 'lab2/**'
+      - 'lab1/task1/game/game/catch.hpp'
       - '.github/workflows/lab2.yml'
     tags: ['lab2-v*']
   pull_request:
     paths:
       - 'lab2/**'
+      - 'lab1/task1/game/game/catch.hpp'
       - '.github/workflows/lab2.yml'
 
 permissions:
