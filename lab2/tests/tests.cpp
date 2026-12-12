@@ -1,3 +1,4 @@
+#include "Schedule.h"
 #include "Vehicle.h"
 #include <iostream>
 using namespace workshop;
@@ -23,5 +24,6 @@ using namespace workshop;
     } while (false)
 int main()
 {
+#include "schedule.inc"
 #include "vehicle.inc"
 }
