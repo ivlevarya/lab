@@ -1,29 +1,31 @@
+#include "Inventory.h"
 #include "Schedule.h"
 #include "Vehicle.h"
 #include <iostream>
 using namespace workshop;
-#define CHECK(expr)                                                                                                    \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        if (!(expr))                                                                                                   \
-            throw std::logic_error(#expr);                                                                             \
+#define CHECK(expr)                                                                                \
+    do                                                                                             \
+    {                                                                                              \
+        if (!(expr))                                                                               \
+            throw std::logic_error(#expr);                                                         \
     } while (false)
-#define FAILS(type, expr)                                                                                              \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        bool caught = false;                                                                                           \
-        try                                                                                                            \
-        {                                                                                                              \
-            expr;                                                                                                      \
-        }                                                                                                              \
-        catch (const type &)                                                                                           \
-        {                                                                                                              \
-            caught = true;                                                                                             \
-        }                                                                                                              \
-        CHECK(caught);                                                                                                 \
+#define FAILS(type, expr)                                                                          \
+    do                                                                                             \
+    {                                                                                              \
+        bool caught = false;                                                                       \
+        try                                                                                        \
+        {                                                                                          \
+            expr;                                                                                  \
+        }                                                                                          \
+        catch (const type &)                                                                       \
+        {                                                                                          \
+            caught = true;                                                                         \
+        }                                                                                          \
+        CHECK(caught);                                                                             \
     } while (false)
 int main()
 {
+#include "inventory.inc"
 #include "schedule.inc"
 #include "vehicle.inc"
 }
