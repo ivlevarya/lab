@@ -1,3 +1,7 @@
+#include "Inventory.h"
+#include "Test.h"
+using namespace workshop;
+void testInventory()
 {
 
     Part filter{"OF", "Oil filter", "Ford", 100};

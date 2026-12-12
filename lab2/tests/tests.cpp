@@ -1,40 +1,40 @@
-#include "Billing.h"
-#include "Console.h"
-#include "Inventory.h"
-#include "Schedule.h"
-#include "Service.h"
-#include "Vehicle.h"
-#include "Workshop.h"
 #include <iostream>
-#include <sstream>
-using namespace workshop;
-#define CHECK(expr)                                                                                \
-    do                                                                                             \
-    {                                                                                              \
-        if (!(expr))                                                                               \
-            throw std::logic_error(#expr);                                                         \
-    } while (false)
-#define FAILS(type, expr)                                                                          \
-    do                                                                                             \
-    {                                                                                              \
-        bool caught = false;                                                                       \
-        try                                                                                        \
-        {                                                                                          \
-            expr;                                                                                  \
-        }                                                                                          \
-        catch (const type &)                                                                       \
-        {                                                                                          \
-            caught = true;                                                                         \
-        }                                                                                          \
-        CHECK(caught);                                                                             \
-    } while (false)
-int main()
+#include <string>
+void testVehicle();
+void testSchedule();
+void testInventory();
+void testService();
+void testBilling();
+void testWorkshop();
+void testConsole();
+
+int main(int argc, char **argv)
 {
-#include "billing.inc"
-#include "console.inc"
-#include "inventory.inc"
-#include "schedule.inc"
-#include "service.inc"
-#include "vehicle.inc"
-#include "workshop.inc"
+    const struct
+    {
+        const char *name;
+        void (*run)();
+    } suites[] = {
+        {"vehicle", testVehicle}, {"schedule", testSchedule}, {"inventory", testInventory},
+        {"service", testService}, {"billing", testBilling},   {"workshop", testWorkshop},
+        {"console", testConsole},
+    };
+    if (argc != 2)
+        return 2;
+    for (const auto &suite : suites)
+    {
+        if (std::string(argv[1]) != suite.name)
+            continue;
+        try
+        {
+            suite.run();
+            return 0;
+        }
+        catch (const std::exception &error)
+        {
+            std::cerr << error.what() << '\n';
+            return 1;
+        }
+    }
+    return 2;
 }

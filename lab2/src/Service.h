@@ -6,7 +6,7 @@ namespace workshop
 {
 struct LaborRate
 {
-    int standard, advanced, emergencyPercent;
+    int standard{}, advanced{}, emergencyPercent{};
 
     int charge(int hours, int grade) const
     {
@@ -25,7 +25,7 @@ struct LaborRate
 struct JobLine
 {
     std::string description;
-    int labor, hours, grade;
+    int labor{}, hours{}, grade{};
 
     void validate() const
     {
@@ -50,7 +50,7 @@ class Service
 class OilChange : public Service
 {
     Oil oil;
-    int hours;
+    int hours{};
     std::string oilType;
 
   public:
@@ -70,8 +70,8 @@ class OilChange : public Service
 
 class BrakeRepair : public Service
 {
-    int baseHours, extraHours;
-    bool urgent;
+    int baseHours{}, extraHours{};
+    bool urgent{};
 
   public:
     BrakeRepair(int baseHours, int extraHours, bool urgent)
@@ -92,7 +92,7 @@ class BrakeRepair : public Service
 
 class Diagnostics : public Service
 {
-    int baseHours, complexHours, threshold;
+    int baseHours{}, complexHours{}, threshold{};
 
   public:
     Diagnostics(int baseHours, int complexHours, int threshold)
@@ -112,7 +112,7 @@ class Diagnostics : public Service
 
 class TireService : public Service
 {
-    int wheels, hourlyWheels;
+    int wheels{}, hourlyWheels{};
     std::string season;
 
   public:
@@ -134,7 +134,7 @@ class TireService : public Service
 
 struct Discount
 {
-    int percent, minimum, maximum;
+    int percent{}, minimum{}, maximum{};
 
     bool applies(int amount) const
     {
@@ -204,7 +204,7 @@ struct DiagnosticReport
 {
     Inspection inspection;
     Mechanic mechanic;
-    int day;
+    int day{};
 
     bool requiresAttention() const
     {
@@ -222,7 +222,7 @@ struct RoadTest
 {
     Car car;
     Inspection inspection;
-    int distance;
+    int distance{};
 
     void perform()
     {

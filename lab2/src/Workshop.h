@@ -21,7 +21,7 @@ struct Intake
     Customer customer;
     Car car;
     Inspection inspection;
-    int weight;
+    int weight{};
     std::string complaint;
 
     void validate() const
@@ -40,7 +40,7 @@ struct Intake
 struct RepairReport
 {
     Inspection inspection;
-    int mileage, day;
+    int mileage{}, day{};
     std::string notes;
 
     void validate(const Intake &intake, const Slot &slot) const
@@ -59,7 +59,7 @@ struct RepairReport
 
 class WorkOrder
 {
-    int id;
+    int id{};
     Intake intake;
     Slot slot;
     Estimate estimate;
@@ -167,6 +167,10 @@ class WorkOrder
     {
         return invoice ? invoice->balance() : estimate.total();
     }
+    bool completedOn(int day) const
+    {
+        return serviceRecord && serviceRecord->day == day;
+    }
     const Invoice *billing() const
     {
         return invoice.get();
@@ -175,8 +179,8 @@ class WorkOrder
 
 struct DayReport
 {
-    int day, bookedHours, completed;
-    long long cash, card;
+    int day{}, bookedHours{}, completed{};
+    long long cash{}, card{};
 
     void summarize(const WorkOrder &order)
     {
@@ -185,7 +189,7 @@ struct DayReport
         {
             cash += invoice->received(day, PaymentMethod::Cash);
             card += invoice->received(day, PaymentMethod::Card);
-            if (order.booking().day == day)
+            if (order.completedOn(day))
                 ++completed;
         }
     }
@@ -202,6 +206,7 @@ class Workshop
     Calendar calendar{8, 19, {}};
     Bay bay{1, {3500, 1, 365}};
     Mechanic mechanic{"Алекс", 3, 1000};
+    const int breakHour = 13;
 
   public:
     Warehouse stock;
@@ -210,6 +215,10 @@ class Workshop
     int book(const Intake &intake, const Slot &slot)
     {
         require(nextId <= 1000000 && slot.day <= 1000000);
+        slot.validate();
+        const Shift shift{mechanic, {slot.day, calendar.opens, calendar.closes}, breakHour};
+        if (!shift.covers(slot) || calendar.load(slot.day) + slot.end - slot.start > 8)
+            throw BookingError();
         calendar.book(intake.visit(slot, bay));
         orders.emplace(nextId, WorkOrder{nextId, intake, slot});
         return nextId++;
@@ -224,7 +233,7 @@ class Workshop
     void start(int id, int day)
     {
         auto &order = find(id);
-        order.start(bay, {mechanic, {day, calendar.opens, calendar.closes}, 13}, day);
+        order.start(bay, {mechanic, {day, calendar.opens, calendar.closes}, breakHour}, day);
     }
     void finish(int id, const RepairReport &report)
     {

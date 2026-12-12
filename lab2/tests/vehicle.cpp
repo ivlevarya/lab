@@ -1,3 +1,7 @@
+#include "Vehicle.h"
+#include "Test.h"
+using namespace workshop;
+void testVehicle()
 {
 
     Customer a{"Anna", "1234567", 500};

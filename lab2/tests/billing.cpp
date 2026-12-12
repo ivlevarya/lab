@@ -1,3 +1,7 @@
+#include "Billing.h"
+#include "Test.h"
+using namespace workshop;
+void testBilling()
 {
 
     Invoice invoice{12, 1000, 4};

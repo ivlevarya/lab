@@ -5,7 +5,7 @@ namespace workshop
 
 struct Slot
 {
-    int day, start, end;
+    int day{}, start{}, end{};
     void validate() const
     {
         require(day > 0 && start >= 0 && start < end && end <= 24);
@@ -18,7 +18,7 @@ struct Slot
 struct Mechanic
 {
     std::string name;
-    int grade, rate, hours = 0;
+    int grade{}, rate{}, hours = 0;
     void assign(int level, int duration)
     {
         if (grade < level)
@@ -35,7 +35,7 @@ struct Shift
 {
     Mechanic worker;
     Slot slot;
-    int breakHour;
+    int breakHour{};
     bool covers(const Slot &job) const
     {
         return slot.day == job.day && slot.start <= job.start && job.end <= slot.end &&
@@ -48,7 +48,7 @@ struct Shift
 };
 struct Lift
 {
-    int capacity, lastCheck, interval;
+    int capacity{}, lastCheck{}, interval{};
     bool ready(int weight, int day) const
     {
         return weight > 0 && weight <= capacity && day >= lastCheck && day - lastCheck < interval;
@@ -61,7 +61,7 @@ struct Lift
 };
 struct Bay
 {
-    int number;
+    int number{};
     Lift lift;
     bool busy = false;
     void occupy(int weight, int day)
@@ -79,7 +79,7 @@ struct Bay
 struct Tool
 {
     std::string name;
-    int uses, serviceAfter;
+    int uses{}, serviceAfter{};
     bool taken = false;
     void borrow()
     {
@@ -103,12 +103,12 @@ struct Appointment
 {
     Car car;
     Slot slot;
-    int bay;
+    int bay{};
     bool cancelled = false;
     bool conflicts(const Appointment &other) const
     {
-        return !cancelled && !other.cancelled && (bay == other.bay || car.plate == other.car.plate) &&
-               slot.overlaps(other.slot);
+        return !cancelled && !other.cancelled &&
+               (bay == other.bay || car.plate == other.car.plate) && slot.overlaps(other.slot);
     }
     void cancel(int today)
     {
@@ -119,7 +119,7 @@ struct Appointment
 };
 struct Calendar
 {
-    int opens, closes;
+    int opens{}, closes{};
     std::vector<Appointment> visits;
     void book(const Appointment &visit)
     {
@@ -142,7 +142,7 @@ struct Calendar
 struct Training
 {
     std::string topic;
-    int level, fee;
+    int level{}, fee{};
     bool eligible(const Mechanic &m) const
     {
         return m.grade + 1 == level;
@@ -159,7 +159,7 @@ struct Training
 struct Team
 {
     Mechanic lead, helper;
-    int bonus;
+    int bonus{};
     int payroll() const
     {
         return lead.pay() + helper.pay() + bonus;

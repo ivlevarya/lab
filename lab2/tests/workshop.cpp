@@ -1,3 +1,7 @@
+#include "Workshop.h"
+#include "Test.h"
+using namespace workshop;
+void testWorkshop()
 {
 
     Workshop shop;
@@ -6,6 +10,7 @@
     Intake intake{{"Anna", "1234567", 10000, true}, {"A1", "Ford", 2020, 100}, bad, 1500, "Oil"};
     shop.stock.add({{"OF", "Filter", "Ford", 100}, 4, 0, 2});
     const Slot slot{1, 9, 11};
+    FAILS(BookingError, shop.book(intake, {1, 12, 14}));
     int id = shop.book(intake, slot);
     FAILS(BookingError, shop.book(intake, slot));
     FAILS(OrderError, shop.find(99));
@@ -24,14 +29,15 @@
     FAILS(MileageError, shop.finish(id, {good, 99, 1, "changed"}));
     FAILS(SafetyError, shop.finish(id, {bad, 101, 1, "changed"}));
     CHECK(order.status() == OrderState::Repairing && shop.stock.find("OF").reserved == 1);
-    shop.finish(id, {good, 101, 1, "changed"});
+    shop.finish(id, {good, 101, 2, "changed"});
     CHECK(shop.stock.find("OF").onHand == 3 && order.balance() == 1100);
-    order.pay(1000, 1, PaymentMethod::Card);
+    order.pay(1000, 2, PaymentMethod::Card);
     FAILS(PaymentError, order.release());
-    order.pay(100, 1, PaymentMethod::Cash);
+    order.pay(100, 2, PaymentMethod::Cash);
     CHECK(order.release().car.km == 101 && order.number() == id);
     CHECK(shop.ordersFor("A1") == std::vector<int>{id});
-    CHECK(shop.report(1).income() == 1100 && shop.report(1).completed == 1);
+    CHECK(shop.report(2).income() == 1100 && shop.report(2).completed == 1 &&
+          shop.report(1).completed == 0);
     int cancelled = shop.book(intake, {1, 11, 12});
     shop.find(cancelled).requestPart(shop.stock, "OF", 1);
     shop.cancel(cancelled, 1);

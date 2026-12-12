@@ -6,12 +6,12 @@ namespace workshop
 struct Customer
 {
     std::string name, phone;
-    int limit;
+    int limit{};
     bool consent = false;
     void validate() const
     {
-        require(!name.empty() && phone.size() >= 7 && phone.find_first_not_of("0123456789") == std::string::npos &&
-                limit >= 0);
+        require(!name.empty() && phone.size() >= 7 &&
+                phone.find_first_not_of("0123456789") == std::string::npos && limit >= 0);
     }
     void approve(int amount) const
     {
@@ -25,7 +25,7 @@ struct Customer
 struct Car
 {
     std::string plate, model;
-    int year, km;
+    int year{}, km{};
     void driveTo(int reading)
     {
         if (reading < km)
@@ -42,7 +42,7 @@ struct Registration
 {
     Customer owner;
     Car car;
-    int expires;
+    int expires{};
     bool valid(int day) const
     {
         return !car.plate.empty() && day <= expires;
@@ -55,7 +55,7 @@ struct Registration
 };
 struct Oil
 {
-    int changed, interval, litres;
+    int changed{}, interval{}, litres{};
     bool due(const Car &c) const
     {
         return c.km - changed >= interval;
@@ -68,7 +68,7 @@ struct Oil
 };
 struct Tire
 {
-    int pressure, target, tread;
+    int pressure{}, target{}, tread{};
     bool safe() const
     {
         return tread >= 2 && pressure >= target - 10 && pressure <= target + 10;
@@ -83,7 +83,7 @@ struct Tire
 };
 struct Battery
 {
-    int charge, capacity, years;
+    int charge{}, capacity{}, years{};
     bool weak() const
     {
         return charge < 30 || years >= 5;
@@ -98,7 +98,7 @@ struct Battery
 };
 struct Brakes
 {
-    int front, rear, minimum;
+    int front{}, rear{}, minimum{};
     bool worn() const
     {
         return std::min(front, rear) < minimum;
@@ -127,7 +127,7 @@ struct Inspection
 struct ServiceRecord
 {
     Car car;
-    int day, cost;
+    int day{}, cost{};
     std::string operation;
     bool matches(const Car &other) const
     {
@@ -143,7 +143,7 @@ struct History
 {
     Car car;
     std::vector<ServiceRecord> records;
-    int interval;
+    int interval{};
     void record(const ServiceRecord &entry)
     {
         require(entry.matches(car) && entry.cost >= 0);

@@ -7,7 +7,7 @@ namespace workshop
 struct Part
 {
     std::string sku, name, model;
-    int price;
+    int price{};
 
     void validate() const
     {
@@ -23,7 +23,7 @@ struct Part
 struct Bin
 {
     Part part;
-    int onHand, reserved, minimum;
+    int onHand{}, reserved{}, minimum{};
 
     void receive(int quantity)
     {
@@ -56,7 +56,7 @@ struct Bin
 struct Supplier
 {
     std::string name, phone;
-    int leadDays, minimumOrder;
+    int leadDays{}, minimumOrder{};
 
     int arrivalDay(int orderDay) const
     {
@@ -72,7 +72,7 @@ struct Supplier
 struct SupplyLine
 {
     Part part;
-    int quantity, unitCost;
+    int quantity{}, unitCost{};
 
     int total() const
     {
@@ -91,7 +91,7 @@ struct Delivery
 {
     Supplier supplier;
     SupplyLine line;
-    int orderedDay, arrivedDay;
+    int orderedDay{}, arrivedDay{};
 
     bool late() const
     {
@@ -108,7 +108,7 @@ struct StockRequest
 {
     Car car;
     std::string sku;
-    int order, quantity;
+    int order{}, quantity{};
 
     int estimate(const Part &part) const
     {
@@ -133,7 +133,7 @@ enum class ReservationState
 struct Reservation
 {
     StockRequest request;
-    int amount;
+    int amount{};
     ReservationState state = ReservationState::Held;
 
     void check(const Bin &bin) const
@@ -158,7 +158,7 @@ struct Reservation
 struct StockReturn
 {
     Part part;
-    int quantity;
+    int quantity{};
     std::string reason;
 
     void putBack(Bin &bin) const
@@ -177,7 +177,7 @@ struct StockReturn
 struct InventoryAudit
 {
     std::string sku;
-    int counted, day;
+    int counted{}, day{};
 
     int discrepancy(const Bin &bin) const
     {

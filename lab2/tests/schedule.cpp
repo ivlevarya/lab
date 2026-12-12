@@ -1,3 +1,7 @@
+#include "Schedule.h"
+#include "Test.h"
+using namespace workshop;
+void testSchedule()
 {
 
     Shift s{{"John", 2, 10}, {2, 8, 17}, 12};

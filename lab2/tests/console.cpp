@@ -1,3 +1,8 @@
+#include "Console.h"
+#include "Test.h"
+#include <sstream>
+using namespace workshop;
+void testConsole()
 {
     std::istringstream input(
         "oops\n15\n1\nАнна\n1234567\n5000\n1\nA1\nFord\n2020\n10000\n1500\nМасло\n"

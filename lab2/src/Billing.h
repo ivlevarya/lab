@@ -11,8 +11,8 @@ enum class PaymentMethod
 
 struct Payment
 {
-    int order, amount, day;
-    PaymentMethod method;
+    int order{}, amount{}, day{};
+    PaymentMethod method = PaymentMethod::Cash;
 
     void validate(int orderId, int openedDay, int balance) const
     {
@@ -27,7 +27,7 @@ struct Payment
 
 class Invoice
 {
-    int order, amount, openedDay;
+    int order{}, amount{}, openedDay{};
     std::vector<Payment> payments;
 
   public:
@@ -69,7 +69,7 @@ class Invoice
 struct Warranty
 {
     Car car;
-    int order, issued, days, distance;
+    int order{}, issued{}, days{}, distance{};
 
     bool covers(const Car &current, int day) const
     {
@@ -87,7 +87,7 @@ struct WarrantyClaim
 {
     Warranty warranty;
     Car current;
-    int day;
+    int day{};
     std::string complaint;
 
     void approve() const
@@ -104,7 +104,7 @@ struct WarrantyClaim
 
 struct Expense
 {
-    int amount, day;
+    int amount{}, day{};
     std::string reason;
 
     void validate() const
@@ -121,7 +121,7 @@ struct CashBook
 {
     std::vector<Invoice> invoices;
     std::vector<Expense> expenses;
-    int openingCash;
+    int openingCash{};
 
     void record(const Expense &expense)
     {
