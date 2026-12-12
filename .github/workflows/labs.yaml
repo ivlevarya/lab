@@ -1,8 +1,16 @@
-name: Labs CI
+name: Lab 1 - Game and Post
 
 on:
   push:
+    branches: ['**']
+    paths:
+      - 'lab1/**'
+      - '.github/workflows/labs.yaml'
+    tags: ['v*']
   pull_request:
+    paths:
+      - 'lab1/**'
+      - '.github/workflows/labs.yaml'
 
 permissions:
   contents: read
