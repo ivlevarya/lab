@@ -34,6 +34,6 @@ void testInventory()
     CHECK(audit.discrepancy(stock.find("OF")) == -1);
     audit.reconcile(stock.find("OF"));
     CHECK(stock.find("OF").onHand == 4);
-    Reservation used{{ford, "OF", 1, 1}, 100, ReservationState::Used};
+    Reservation used{{ford, "OF", 1, 1}, ReservationState::Used};
     FAILS(StockError, used.cancel(stock.find("OF")));
 }

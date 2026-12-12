@@ -133,7 +133,6 @@ enum class ReservationState
 struct Reservation
 {
     StockRequest request;
-    int amount{};
     ReservationState state = ReservationState::Held;
 
     void check(const Bin &bin) const
@@ -194,7 +193,6 @@ class Warehouse
 {
     std::map<std::string, Bin> bins;
     std::map<int, std::vector<Reservation>> reservations;
-    int deliveryCount = 0;
 
   public:
     void add(const Bin &bin)
@@ -215,7 +213,6 @@ class Warehouse
         delivery.validate();
         auto &bin = find(delivery.line.part.sku);
         bin.receive(delivery.line.quantity);
-        ++deliveryCount;
     }
     int reserve(const StockRequest &request)
     {
@@ -226,7 +223,7 @@ class Warehouse
             if (line.state == ReservationState::Held && line.request.sameItem(request))
                 throw StockError();
         bin.hold(request.quantity);
-        lines.push_back({request, amount});
+        lines.push_back({request});
         return amount;
     }
     void close(int order, bool use)

@@ -4,7 +4,7 @@
 
 ## Сборка и запуск
 
-Нужны CMake 3.15 или новее и компилятор C++14. Выполните из папки `lab2`:
+Нужны CMake 3.15 или новее и компилятор C++14. Выполните команды из папки `lab2`.
 
 ```sh
 cmake -S . -B build
@@ -32,7 +32,7 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 | Показатель | В проекте | Минимум |
 | --- | ---: | ---: |
 | Классы и структуры предметной области | 52 | 50 |
-| Поля | 184 | 150 |
+| Поля | 182 | 150 |
 | Содержательные методы | 133 | 100 |
 | Ассоциации | 94 | 30 |
 | Собственные исключения | 13 | 12 |
@@ -41,85 +41,85 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 
 ### Автомобиль и клиент — `Vehicle.h`
 
-| Класс | Поля | Методы | Ассоциации |
+| Класс | Поля | Методы (число и назначение) | Ассоциации |
 | --- | --- | --- | --- |
-| `Customer` | 4 — имя `name`, телефон `phone`, бюджет `limit`, согласие `consent` | `validate` проверяет анкету. `approve` проверяет согласие и лимит. | — |
-| `Car` | 4 — номер `plate`, модель `model`, год `year`, пробег `km` | `driveTo` обновляет пробег без уменьшения. `age` считает возраст. | — |
-| `Registration` | 3 — владелец `owner`, машина `car`, срок `expires` | `valid` проверяет срок и номер. `transfer` меняет владельца после проверки. | Car, Customer |
-| `Oil` | 3 — пробег последней замены `changed`, интервал `interval`, объём `litres` | `due` проверяет срок замены. `replace` сверяет объём и отмечает замену. | Car |
-| `Tire` | 3 — давление `pressure`, норма `target`, протектор `tread` | `safe` проверяет давление и протектор. `inflate` доводит давление до нормы. | — |
-| `Battery` | 3 — заряд `charge`, ёмкость `capacity`, возраст `years` | `weak` выявляет слабую батарею. `recharge` возвращает количество добавленного заряда. | — |
-| `Brakes` | 3 — передние `front` и задние `rear` колодки, минимальная толщина `minimum` | `worn` выявляет износ. `replacePads` устанавливает толщину новых колодок. | — |
-| `Inspection` | 3 — шина `tire`, батарея `battery`, тормоза `brakes` | `faults` считает отклонения. `allowTrip` проверяет допуск к поездке. | Battery, Brakes, Tire |
-| `ServiceRecord` | 4 — машина `car`, день `day`, цена `cost`, работа `operation` | `matches` сверяет номер машины. `since` считает пробег с обслуживания. | Car |
-| `History` | 3 — машина `car`, записи `records`, интервал `interval` | `record` проверяет и добавляет запись. `spent` суммирует расходы. `overdue` проверяет срок ТО. | Car, ServiceRecord |
+| `Customer` | 4 — имя `name`, телефон `phone`, бюджет `limit`, согласие `consent` | 2 — `validate` проверяет анкету. `approve` проверяет согласие и лимит. | — |
+| `Car` | 4 — номер `plate`, модель `model`, год `year`, пробег `km` | 2 — `driveTo` обновляет пробег без уменьшения. `age` считает возраст. | — |
+| `Registration` | 3 — владелец `owner`, машина `car`, срок `expires` | 2 — `valid` проверяет срок и номер. `transfer` меняет владельца после проверки. | Car, Customer |
+| `Oil` | 3 — пробег последней замены `changed`, интервал `interval`, объём `litres` | 2 — `due` проверяет срок замены. `replace` сверяет объём и отмечает замену. | Car |
+| `Tire` | 3 — давление `pressure`, норма `target`, протектор `tread` | 2 — `safe` проверяет давление и протектор. `inflate` доводит давление до нормы. | — |
+| `Battery` | 3 — заряд `charge`, ёмкость `capacity`, возраст `years` | 2 — `weak` выявляет слабую батарею. `recharge` возвращает количество добавленного заряда. | — |
+| `Brakes` | 3 — передние `front` и задние `rear` колодки, минимальная толщина `minimum` | 2 — `worn` выявляет износ. `replacePads` устанавливает толщину новых колодок. | — |
+| `Inspection` | 3 — шина `tire`, батарея `battery`, тормоза `brakes` | 2 — `faults` считает отклонения. `allowTrip` проверяет допуск к поездке. | Battery, Brakes, Tire |
+| `ServiceRecord` | 4 — машина `car`, день `day`, цена `cost`, работа `operation` | 2 — `matches` сверяет номер машины. `since` считает пробег с обслуживания. | Car |
+| `History` | 3 — машина `car`, записи `records`, интервал `interval` | 3 — `record` проверяет и добавляет запись. `spent` суммирует расходы. `overdue` проверяет срок ТО. | Car, ServiceRecord |
 
 ### Расписание и персонал — `Schedule.h`
 
-| Класс | Поля | Методы | Ассоциации |
+| Класс | Поля | Методы (число и назначение) | Ассоциации |
 | --- | --- | --- | --- |
-| `Slot` | 3 — день `day`, начало `start`, конец `end` | `validate` проверяет границы интервала. `overlaps` выявляет пересечение. | — |
-| `Mechanic` | 4 — имя `name`, разряд `grade`, ставка `rate`, часы `hours` | `assign` проверяет разряд и нагрузку. `pay` начисляет оплату по часам. | — |
-| `Shift` | 3 — механик `worker`, интервал `slot`, час обеда `breakHour` | `covers` проверяет, помещается ли заказ в смену. `remaining` считает свободные часы. | Mechanic, Slot |
-| `Lift` | 3 — грузоподъёмность `capacity`, осмотр `lastCheck`, период `interval` | `ready` проверяет массу и срок осмотра. `inspect` обновляет день проверки. | — |
-| `Bay` | 3 — номер `number`, подъёмник `lift`, занятость `busy` | `occupy` занимает исправный пост. `freeBay` освобождает его. | Lift |
-| `Tool` | 4 — название `name`, циклы `uses`, ресурс `serviceAfter`, выдача `taken` | `borrow` выдаёт исправный инструмент. `giveBack` отмечает возврат и износ. `maintain` сбрасывает счётчик ресурса. | — |
-| `Appointment` | 4 — машина `car`, интервал `slot`, пост `bay`, отмена `cancelled` | `conflicts` ищет конфликт по посту или машине. `cancel` проверяет срок отмены. | Car, Slot |
-| `Calendar` | 3 — открытие `opens`, закрытие `closes`, записи `visits` | `book` проверяет часы работы и пересечения. `load` суммирует занятые часы. | Appointment |
-| `Training` | 3 — тема `topic`, разряд `level`, цена `fee` | `eligible` сверяет текущий разряд. `certify` проверяет бюджет и повышает разряд. | Mechanic |
-| `Team` | 3 — старший `lead`, помощник `helper`, премия `bonus` | `payroll` рассчитывает зарплату бригады. `distribute` делит часы с учётом квалификации. | Mechanic |
+| `Slot` | 3 — день `day`, начало `start`, конец `end` | 2 — `validate` проверяет границы интервала. `overlaps` выявляет пересечение. | — |
+| `Mechanic` | 4 — имя `name`, разряд `grade`, ставка `rate`, часы `hours` | 2 — `assign` проверяет разряд и нагрузку. `pay` начисляет оплату по часам. | — |
+| `Shift` | 3 — механик `worker`, интервал `slot`, час обеда `breakHour` | 2 — `covers` проверяет, помещается ли заказ в смену. `remaining` считает свободные часы. | Mechanic, Slot |
+| `Lift` | 3 — грузоподъёмность `capacity`, осмотр `lastCheck`, период `interval` | 2 — `ready` проверяет массу и срок осмотра. `inspect` обновляет день проверки. | — |
+| `Bay` | 3 — номер `number`, подъёмник `lift`, занятость `busy` | 2 — `occupy` занимает исправный пост. `freeBay` освобождает его. | Lift |
+| `Tool` | 4 — название `name`, циклы `uses`, ресурс `serviceAfter`, выдача `taken` | 3 — `borrow` выдаёт исправный инструмент. `giveBack` отмечает возврат и износ. `maintain` сбрасывает счётчик ресурса. | — |
+| `Appointment` | 4 — машина `car`, интервал `slot`, пост `bay`, отмена `cancelled` | 2 — `conflicts` ищет конфликт по посту или машине. `cancel` проверяет срок отмены. | Car, Slot |
+| `Calendar` | 3 — открытие `opens`, закрытие `closes`, записи `visits` | 2 — `book` проверяет часы работы и пересечения. `load` суммирует занятые часы. | Appointment |
+| `Training` | 3 — тема `topic`, разряд `level`, цена `fee` | 2 — `eligible` сверяет текущий разряд. `certify` проверяет бюджет и повышает разряд. | Mechanic |
+| `Team` | 3 — старший `lead`, помощник `helper`, премия `bonus` | 2 — `payroll` рассчитывает зарплату бригады. `distribute` делит часы с учётом квалификации. | Mechanic |
 
 ### Склад — `Inventory.h`
 
-| Класс | Поля | Методы | Ассоциации |
+| Класс | Поля | Методы (число и назначение) | Ассоциации |
 | --- | --- | --- | --- |
-| `Part` | 4 — артикул `sku`, название `name`, модель `model`, цена `price` | `validate` проверяет карточку детали. `checkFit` проверяет совместимость. | Car |
-| `Bin` | 4 — деталь `part`, остаток `onHand`, резерв `reserved`, минимум `minimum` | `receive` принимает детали. `hold` резервирует запас. `release` снимает резерв. `use` списывает детали. `needsMore` проверяет необходимость пополнения. | Part |
-| `Supplier` | 4 — имя `name`, телефон `phone`, срок `leadDays`, минимум `minimumOrder` | `arrivalDay` рассчитывает день поставки. `accept` проверяет сумму заказа. | — |
-| `SupplyLine` | 3 — деталь `part`, количество `quantity`, закупочная цена `unitCost` | `total` проверяет параметры и считает сумму. `setQuantity` меняет объём в допустимых пределах. | Part |
-| `Delivery` | 4 — поставщик `supplier`, позиция `line`, день заказа `orderedDay`, день приёмки `arrivedDay` | `late` определяет опоздание. `validate` проверяет дату и условия поставщика. | Supplier, SupplyLine |
-| `StockRequest` | 4 — машина `car`, артикул `sku`, заказ `order`, количество `quantity` | `estimate` проверяет совместимость и считает цену. `sameItem` сверяет позицию заказа. | Car, Part |
-| `Reservation` | 3 — заявка `request`, сумма `amount`, статус `state` | `check` проверяет активный резерв. `cancel` возвращает резерв. `consume` списывает его. | Bin, StockRequest |
-| `StockReturn` | 3 — деталь `part`, количество `quantity`, причина `reason` | `putBack` возвращает детали в ячейку. `credit` считает сумму возврата. | Bin, Part |
-| `InventoryAudit` | 3 — артикул `sku`, фактический остаток `counted`, день сверки `day` | `discrepancy` считает расхождение с учётом резерва. `reconcile` обновляет остаток. | Bin |
-| `Warehouse` | 3 — ячейки `bins`, резервы `reservations`, число поставок `deliveryCount` | `add` добавляет уникальный артикул. `find` ищет ячейку. `receive` принимает поставку. `reserve` резервирует детали. `close` списывает или возвращает резервы заказа. `reorderList` составляет список пополнения. | Bin, Delivery, Reservation, StockRequest |
+| `Part` | 4 — артикул `sku`, название `name`, модель `model`, цена `price` | 2 — `validate` проверяет карточку детали. `checkFit` проверяет совместимость. | Car |
+| `Bin` | 4 — деталь `part`, остаток `onHand`, резерв `reserved`, минимум `minimum` | 5 — `receive` принимает детали. `hold` резервирует запас. `release` снимает резерв. `use` списывает детали. `needsMore` проверяет необходимость пополнения. | Part |
+| `Supplier` | 4 — имя `name`, телефон `phone`, срок `leadDays`, минимум `minimumOrder` | 2 — `arrivalDay` рассчитывает день поставки. `accept` проверяет сумму заказа. | — |
+| `SupplyLine` | 3 — деталь `part`, количество `quantity`, закупочная цена `unitCost` | 2 — `total` проверяет параметры и считает сумму. `setQuantity` меняет объём в допустимых пределах. | Part |
+| `Delivery` | 4 — поставщик `supplier`, позиция `line`, день заказа `orderedDay`, день приёмки `arrivedDay` | 2 — `late` определяет опоздание. `validate` проверяет дату и условия поставщика. | Supplier, SupplyLine |
+| `StockRequest` | 4 — машина `car`, артикул `sku`, заказ `order`, количество `quantity` | 2 — `estimate` проверяет совместимость и считает цену. `sameItem` сверяет позицию заказа. | Car, Part |
+| `Reservation` | 2 — заявка `request`, статус `state` | 3 — `check` проверяет активный резерв. `cancel` возвращает резерв. `consume` списывает его. | Bin, StockRequest |
+| `StockReturn` | 3 — деталь `part`, количество `quantity`, причина `reason` | 2 — `putBack` возвращает детали в ячейку. `credit` считает сумму возврата. | Bin, Part |
+| `InventoryAudit` | 3 — артикул `sku`, фактический остаток `counted`, день сверки `day` | 2 — `discrepancy` считает расхождение с учётом резерва. `reconcile` обновляет остаток. | Bin |
+| `Warehouse` | 2 — ячейки `bins`, резервы `reservations` | 5 — `add` добавляет уникальный артикул. `find` ищет ячейку. `receive` принимает поставку. `reserve` резервирует детали. `close` списывает или возвращает резервы заказа. `reorderList` составляет список пополнения. | Bin, Delivery, Reservation, StockRequest |
 
 ### Услуги и смета — `Service.h`
 
-| Класс | Поля | Методы | Ассоциации |
+| Класс | Поля | Методы (число и назначение) | Ассоциации |
 | --- | --- | --- | --- |
-| `LaborRate` | 3 — обычная `standard` и повышенная `advanced` ставки, надбавка `emergencyPercent` | `charge` считает стоимость часов. `emergencyCharge` добавляет надбавку. | — |
-| `JobLine` | 4 — описание `description`, цена труда `labor`, часы `hours`, разряд `grade` | `validate` проверяет строку сметы. `assign` назначает работу механику. | Mechanic |
-| `Service` | 0 | Виртуальный интерфейс `quote` для расчёта и `recommended` для рекомендации. | Car, Inspection, LaborRate |
-| `OilChange` | 3 — параметры масла `oil`, часы `hours`, сорт `oilType` | `quote` считает замену по обычной ставке. `recommended` проверяет интервал. | Car, Inspection, LaborRate, Oil |
-| `BrakeRepair` | 3 — базовые `baseHours` и дополнительные `extraHours` часы, срочность `urgent` | `quote` учитывает износ и срочность. `recommended` выявляет необходимость ремонта. | Car, Inspection, LaborRate |
-| `Diagnostics` | 3 — обычное `baseHours` и расширенное `complexHours` время, порог `threshold` | `quote` выбирает объём диагностики. `recommended` проверяет наличие неисправностей. | Car, Inspection, LaborRate |
-| `TireService` | 3 — колёса `wheels`, производительность `hourlyWheels`, сезон `season` | `quote` округляет длительность вверх. `recommended` оценивает состояние шины. | Car, Inspection, LaborRate |
-| `Discount` | 3 — процент `percent`, порог `minimum`, предел скидки `maximum` | `applies` проверяет порог. `deduction` вычисляет вычет с ограничением. | — |
-| `Estimate` | 3 — работы `jobs`, сумма деталей `parts`, скидка `discount` | `add` и `addParts` добавляют позиции в допустимых пределах. `apply` применяет скидку. `hours`, `labor` и `total` считают время, труд и итог. `assign` назначает работы целиком после проверки. | Discount, JobLine, Mechanic |
-| `DiagnosticReport` | 3 — осмотр `inspection`, механик `mechanic`, день `day` | `requiresAttention` выявляет неисправности после проверки разряда. `clearForDelivery` проверяет допуск к выдаче. | Inspection, Mechanic |
-| `RoadTest` | 3 — машина `car`, осмотр `inspection`, расстояние `distance` | `perform` проверяет безопасность и добавляет пробег. `confirm` сверяет результат поездки. | Car, Inspection |
+| `LaborRate` | 3 — обычная `standard` и повышенная `advanced` ставки, надбавка `emergencyPercent` | 2 — `charge` считает стоимость часов. `emergencyCharge` добавляет надбавку. | — |
+| `JobLine` | 4 — описание `description`, цена труда `labor`, часы `hours`, разряд `grade` | 2 — `validate` проверяет строку сметы. `assign` назначает работу механику. | Mechanic |
+| `Service` | 0 | 0 — Виртуальный интерфейс `quote` для расчёта и `recommended` для рекомендации. | Car, Inspection, LaborRate |
+| `OilChange` | 3 — параметры масла `oil`, часы `hours`, сорт `oilType` | 2 — `quote` считает замену по обычной ставке. `recommended` проверяет интервал. | Car, Inspection, LaborRate, Oil |
+| `BrakeRepair` | 3 — базовые `baseHours` и дополнительные `extraHours` часы, срочность `urgent` | 2 — `quote` учитывает износ и срочность. `recommended` выявляет необходимость ремонта. | Car, Inspection, LaborRate |
+| `Diagnostics` | 3 — обычное `baseHours` и расширенное `complexHours` время, порог `threshold` | 2 — `quote` выбирает объём диагностики. `recommended` проверяет наличие неисправностей. | Car, Inspection, LaborRate |
+| `TireService` | 3 — колёса `wheels`, производительность `hourlyWheels`, сезон `season` | 2 — `quote` округляет длительность вверх. `recommended` оценивает состояние шины. | Car, Inspection, LaborRate |
+| `Discount` | 3 — процент `percent`, порог `minimum`, предел скидки `maximum` | 2 — `applies` проверяет порог. `deduction` вычисляет вычет с ограничением. | — |
+| `Estimate` | 3 — работы `jobs`, сумма деталей `parts`, скидка `discount` | 7 — `add` и `addParts` добавляют позиции в допустимых пределах. `apply` применяет скидку. `hours`, `labor` и `total` считают время, труд и итог. `assign` назначает работы целиком после проверки. | Discount, JobLine, Mechanic |
+| `DiagnosticReport` | 3 — осмотр `inspection`, механик `mechanic`, день `day` | 2 — `requiresAttention` выявляет неисправности после проверки разряда. `clearForDelivery` проверяет допуск к выдаче. | Inspection, Mechanic |
+| `RoadTest` | 3 — машина `car`, осмотр `inspection`, расстояние `distance` | 2 — `perform` проверяет безопасность и добавляет пробег. `confirm` сверяет результат поездки. | Car, Inspection |
 
 ### Оплата и гарантия — `Billing.h`
 
-| Класс | Поля | Методы | Ассоциации |
+| Класс | Поля | Методы (число и назначение) | Ассоциации |
 | --- | --- | --- | --- |
-| `Payment` | 4 — заказ `order`, сумма `amount`, дата `day`, способ `method` | `validate` сверяет платёж со счётом. `onDay` отбирает платежи по дню и способу. | — |
-| `Invoice` | 4 — заказ `order`, сумма `amount`, день выставления `openedDay`, платежи `payments` | `pay` принимает частичные платежи. `balance` считает остаток. `received` суммирует платежи по дню и способу. `settlementDay` подтверждает полную оплату. | Payment |
-| `Warranty` | 5 — машина `car`, заказ `order`, начало `issued`, сроки `days` и `distance` | `covers` проверяет автомобиль, дату и пробег. `remaining` считает оставшиеся дни. | Car |
-| `WarrantyClaim` | 4 — гарантия `warranty`, текущие данные `current`, день `day`, жалоба `complaint` | `approve` проверяет обращение. `remaining` возвращает остаток после проверки. | Car, Warranty |
-| `Expense` | 3 — сумма `amount`, день `day`, причина `reason` | `validate` проверяет расход. `onDay` отбирает расходы по дате. | — |
-| `CashBook` | 3 — счета `invoices`, расходы `expenses`, остаток на открытии `openingCash` | `record` добавляет расход. `income` подсчитывает платежи. `cashAtClose` рассчитывает остаток наличных. | Expense, Invoice |
+| `Payment` | 4 — заказ `order`, сумма `amount`, дата `day`, способ `method` | 2 — `validate` сверяет платёж со счётом. `onDay` отбирает платежи по дню и способу. | — |
+| `Invoice` | 4 — заказ `order`, сумма `amount`, день выставления `openedDay`, платежи `payments` | 4 — `pay` принимает частичные платежи. `balance` считает остаток. `received` суммирует платежи по дню и способу. `settlementDay` подтверждает полную оплату. | Payment |
+| `Warranty` | 5 — машина `car`, заказ `order`, начало `issued`, сроки `days` и `distance` | 2 — `covers` проверяет автомобиль, дату и пробег. `remaining` считает оставшиеся дни. | Car |
+| `WarrantyClaim` | 4 — гарантия `warranty`, текущие данные `current`, день `day`, жалоба `complaint` | 2 — `approve` проверяет обращение. `remaining` возвращает остаток после проверки. | Car, Warranty |
+| `Expense` | 3 — сумма `amount`, день `day`, причина `reason` | 2 — `validate` проверяет расход. `onDay` отбирает расходы по дате. | — |
+| `CashBook` | 3 — счета `invoices`, расходы `expenses`, остаток на открытии `openingCash` | 3 — `record` добавляет расход. `income` подсчитывает платежи. `cashAtClose` рассчитывает остаток наличных. | Expense, Invoice |
 
 ### Заказ-наряд — `Workshop.h`
 
-| Класс | Поля | Методы | Ассоциации |
+| Класс | Поля | Методы (число и назначение) | Ассоциации |
 | --- | --- | --- | --- |
-| `Intake` | 5 — клиент `customer`, машина `car`, осмотр `inspection`, масса `weight`, жалоба `complaint` | `validate` проверяет данные приёмки. `visit` формирует запись на пост. | Bay, Car, Customer, Inspection, Slot |
-| `RepairReport` | 4 — итоговый осмотр `inspection`, пробег `mileage`, день `day`, описание `notes` | `validate` проверяет безопасность, дату и пробег. `record` формирует запись обслуживания. | Car, Inspection, Intake, Slot |
-| `WorkOrder` | 7 — номер `id`, приёмка `intake`, запись `slot`, смета `estimate`, статус `state`, счёт `invoice`, история работ `serviceRecord` | `expect` проверяет этап. `quote` добавляет услугу. `requestPart` резервирует деталь. `approve` согласует смету. `start` занимает пост. `finish` принимает отчёт и выставляет счёт. `pay` принимает оплату. `release` выдаёт автомобиль с гарантией. `cancel` освобождает запись и запчасти. `balance` показывает актуальный остаток. `completedOn` отбирает завершённые работы. `number`, `status`, `car`, `booking`, `total`, `billing` дают сведения о заказе. | Bay, Calendar, Estimate, Intake, Invoice, LaborRate, RepairReport, Service, ServiceRecord, Shift, Slot, Warehouse |
-| `DayReport` | 5 — день `day`, часы записи `bookedHours`, завершённые заказы `completed`, наличные `cash`, карта `card` | `summarize` учитывает оплату и завершение заказа. `income` объединяет платежи. | WorkOrder |
-| `Workshop` | 8 — заказы `orders`, следующий номер `nextId`, календарь `calendar`, пост `bay`, мастер `mechanic`, обед `breakHour`, склад `stock`, тариф `rate` | `book` регистрирует заказ. `find` ищет его по номеру. `start`, `finish`, `cancel` координируют заказ, склад и пост. `maintainLift` управляет осмотром свободного подъёмника. `report` строит отчёт. `ordersFor` находит заказы машины. | Bay, Calendar, Intake, LaborRate, Mechanic, RepairReport, Slot, Warehouse, WorkOrder |
+| `Intake` | 5 — клиент `customer`, машина `car`, осмотр `inspection`, масса `weight`, жалоба `complaint` | 2 — `validate` проверяет данные приёмки. `visit` формирует запись на пост. | Bay, Car, Customer, Inspection, Slot |
+| `RepairReport` | 4 — итоговый осмотр `inspection`, пробег `mileage`, день `day`, описание `notes` | 2 — `validate` проверяет безопасность, дату и пробег. `record` формирует запись обслуживания. | Car, Inspection, Intake, Slot |
+| `WorkOrder` | 7 — номер `id`, приёмка `intake`, запись `slot`, смета `estimate`, статус `state`, счёт `invoice`, история работ `serviceRecord` | 11 — `expect` проверяет этап. `quote` добавляет услугу. `requestPart` резервирует деталь. `approve` согласует смету. `start` занимает пост. `finish` принимает отчёт и выставляет счёт. `pay` принимает оплату. `release` выдаёт автомобиль с гарантией. `cancel` освобождает запись и запчасти. `balance` показывает актуальный остаток. `completedOn` отбирает завершённые работы. `number`, `status`, `car`, `booking`, `total`, `billing` дают сведения о заказе. | Bay, Calendar, Estimate, Intake, Invoice, LaborRate, RepairReport, Service, ServiceRecord, Shift, Slot, Warehouse |
+| `DayReport` | 5 — день `day`, часы записи `bookedHours`, завершённые заказы `completed`, наличные `cash`, карта `card` | 2 — `summarize` учитывает оплату и завершение заказа. `income` объединяет платежи. | WorkOrder |
+| `Workshop` | 8 — заказы `orders`, следующий номер `nextId`, календарь `calendar`, пост `bay`, мастер `mechanic`, обед `breakHour`, склад `stock`, тариф `rate` | 7 — `book` регистрирует заказ. `find` ищет его по номеру. `start`, `finish`, `cancel` координируют заказ, склад и пост. `maintainLift` управляет осмотром свободного подъёмника. `report` строит отчёт. `ordersFor` находит заказы машины. | Bay, Calendar, Intake, LaborRate, Mechanic, RepairReport, Slot, Warehouse, WorkOrder |
 
 Класс `Console` хранит входной и выходной потоки `input` и `output` и модель `shop` типа `Workshop`. `line`, `number` и `inspect` читают и проверяют ввод. `book`, `quote`, `reserve`, `finish`, `pay`, `report` обслуживают пункты меню. `execute` выбирает действие, а `run` выводит меню и обрабатывает ошибки. Перечисления `OrderState`, `PaymentMethod` и `ReservationState` задают этапы заказа, способы оплаты и состояния резерва.
 
