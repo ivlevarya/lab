@@ -5,6 +5,8 @@
 #include "StudentRegistry.h"
 #include "StudentExceptions.h"
 #include "ConsoleApplication.h"
+#include "AcademicGroup.h"
+#include "GroupExceptions.h"
 #include <sstream>
 
 #include <stdexcept>
@@ -393,6 +395,120 @@ TEST_CASE("Console handles input ending at the menu", "[console]") {
     REQUIRE(registry.getStudents().empty());
     REQUIRE(output.str().find("Goodbye!") != std::string::npos);
 }
+
+TEST_CASE("Academic group starts empty with its configured capacity", "[group]") {
+    AcademicGroup group("CS-24-1", 2);
+
+    REQUIRE(group.getCode() == "CS-24-1");
+    REQUIRE(group.getCapacity() == 2);
+    REQUIRE(group.getStudentIds().empty());
+    REQUIRE(group.hasVacancy());
+}
+
+TEST_CASE("Academic group rejects invalid settings", "[group]") {
+    REQUIRE_THROWS_AS(AcademicGroup("", 2), std::invalid_argument);
+    REQUIRE_THROWS_AS(AcademicGroup(" \t", 2), std::invalid_argument);
+    REQUIRE_THROWS_AS(AcademicGroup("CS-24-1", 0), std::invalid_argument);
+    REQUIRE_THROWS_AS(AcademicGroup("CS-24-1", -1), std::invalid_argument);
+}
+
+TEST_CASE("Academic group stores the ID of an added student", "[group]") {
+    AcademicGroup group("CS-24-1", 2);
+    Student student(10, "Ivanova", "Anna", "2006-04-12", 2024);
+
+    group.addStudent(student);
+
+    REQUIRE(group.getStudentIds().size() == 1);
+    REQUIRE(group.getStudentIds().front() == 10);
+    REQUIRE(group.hasStudent(10));
+    REQUIRE_FALSE(group.hasStudent(20));
+    REQUIRE(group.hasVacancy());
+}
+
+TEST_CASE("Academic group rejects duplicate IDs even when full", "[group]") {
+    AcademicGroup group("CS-24-1", 1);
+    Student first(10, "Ivanova", "Anna", "2006-04-12", 2024);
+    Student sameId(10, "Petrov", "Ivan", "2005-09-23", 2023);
+    group.addStudent(first);
+
+    REQUIRE_THROWS_AS(
+        group.addStudent(sameId),
+        StudentAlreadyInGroupException
+    );
+
+    REQUIRE(group.getStudentIds().size() == 1);
+    REQUIRE(group.getStudentIds().front() == 10);
+}
+
+TEST_CASE("Academic group rejects students beyond its capacity", "[group]") {
+    AcademicGroup group("CS-24-1", 1);
+    Student first(10, "Ivanova", "Anna", "2006-04-12", 2024);
+    Student second(20, "Petrov", "Ivan", "2005-09-23", 2023);
+    group.addStudent(first);
+
+    REQUIRE_FALSE(group.hasVacancy());
+
+    REQUIRE_THROWS_AS(
+        group.addStudent(second),
+        GroupCapacityExceededException
+    );
+
+    REQUIRE(group.getStudentIds().size() == 1);
+    REQUIRE(group.hasStudent(10));
+    REQUIRE_FALSE(group.hasStudent(20));
+}
+
+TEST_CASE("Academic group reuses a place after removing a student", "[group]") {
+    AcademicGroup group("CS-24-1", 1);
+    Student first(10, "Ivanova", "Anna", "2006-04-12", 2024);
+    Student second(20, "Petrov", "Ivan", "2005-09-23", 2023);
+    group.addStudent(first);
+
+    group.removeStudent(10);
+
+    REQUIRE(group.getStudentIds().empty());
+    REQUIRE(group.hasVacancy());
+
+    group.addStudent(second);
+
+    REQUIRE(group.hasStudent(20));
+    REQUIRE_FALSE(group.hasStudent(10));
+    REQUIRE_FALSE(group.hasVacancy());
+}
+
+TEST_CASE("Academic group removes only the selected student", "[group]") {
+    AcademicGroup group("CS-24-1", 3);
+
+    group.addStudent(Student(10, "Ivanova", "Anna", "2006-04-12", 2024));
+    group.addStudent(Student(20, "Petrov", "Ivan", "2005-09-23", 2023));
+    group.addStudent(Student(30, "Sidorov", "Oleg", "2005-06-10", 2023));
+
+    group.removeStudent(20);
+
+    REQUIRE(group.getStudentIds().size() == 2);
+    REQUIRE(group.hasStudent(10));
+    REQUIRE_FALSE(group.hasStudent(20));
+    REQUIRE(group.hasStudent(30));
+}
+
+TEST_CASE("Academic group reports removal of a missing member", "[group]") {
+    AcademicGroup group("CS-24-1", 2);
+    group.addStudent(Student(10, "Ivanova", "Anna", "2006-04-12", 2024));
+
+    REQUIRE_THROWS_AS(
+        group.removeStudent(99),
+        StudentNotInGroupException
+    );
+
+    REQUIRE_THROWS_WITH(
+        group.removeStudent(99),
+        "Student with ID 99 is not in group CS-24-1."
+    );
+
+    REQUIRE(group.getStudentIds().size() == 1);
+    REQUIRE(group.hasStudent(10));
+}
+
 int main(int argc, char* argv[]) {
     return Catch::Session().run(argc, argv);
 }

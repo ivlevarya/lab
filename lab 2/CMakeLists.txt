@@ -53,3 +53,7 @@ target_link_libraries(student_system PRIVATE
 target_link_libraries(student_tests PRIVATE
     student_cli
 )
+
+target_sources(student_core PRIVATE
+    ISS/ISS/src/AcademicGroup.cpp
+)
