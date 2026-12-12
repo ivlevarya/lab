@@ -1,10 +1,12 @@
 #include "Billing.h"
+#include "Console.h"
 #include "Inventory.h"
 #include "Schedule.h"
 #include "Service.h"
 #include "Vehicle.h"
 #include "Workshop.h"
 #include <iostream>
+#include <sstream>
 using namespace workshop;
 #define CHECK(expr)                                                                                \
     do                                                                                             \
@@ -29,6 +31,7 @@ using namespace workshop;
 int main()
 {
 #include "billing.inc"
+#include "console.inc"
 #include "inventory.inc"
 #include "schedule.inc"
 #include "service.inc"
