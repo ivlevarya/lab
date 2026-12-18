@@ -4,13 +4,16 @@
 
 namespace workshop
 {
-class Warranty
+class Warranty//гарантия на ремонт конкретного автомобиля. Она ограничена сроком и пробегом.
 {
   public:
-    Car car;
-    int order{}, issued{}, days{}, distance{};
+    Car car;//данные машины на момент выдачи гарантии, включая госномер и пробег.
+    int order{};//номер заказа, по которому выдали гарантию
+    int issued{};//день выдачи гарантии
+    int days{}; //срок гарантии в днях
+    int distance{};//допустимый пробег после ремонта в километрах
 
-    bool covers(const Car &current, int day) const;
-    int remaining(int day) const;
+    bool covers(const Car &current, int day) const;//проверяет, что госномер совпадает, день обращения входит в срок гарантии, а пробег с момента выдачи не превышает distance
+    int remaining(int day) const;//возвращает, сколько дней гарантии осталось, с учётом только срока.
 };
 } // namespace workshop

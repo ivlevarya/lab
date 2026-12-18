@@ -5,14 +5,14 @@
 
 namespace workshop
 {
-class DiagnosticReport
+class DiagnosticReport//отчёт механика о диагностике автомобиля
 {
   public:
-    Inspection inspection;
-    Mechanic mechanic;
-    int day{};
+    Inspection inspection;//результаты осмотра шин, аккумулятора и тормозов
+    Mechanic mechanic;//механик, который провёл диагностику
+    int day{};//порядковый номер дня диагностики
 
-    bool requiresAttention() const;
-    void clearForDelivery() const;
+    bool requiresAttention() const;//проверяет, что day > 0, а разряд механика не ниже второго
+    void clearForDelivery() const;//проверяет, можно ли выдать машину клиенту
 };
 } // namespace workshop

@@ -10,8 +10,8 @@ class Registration
   public:
     Customer owner;
     Car car;
-    int expires{};
-    bool valid(int day) const;
-    void transfer(const Customer &buyer);
+    int expires{};//хранит последний день действия регистрации
+    bool valid(int day) const;//проверяет, что day <= expires и у машины указан госномер
+    void transfer(const Customer &buyer);//меняет владельца автомобиля
 };
 } // namespace workshop

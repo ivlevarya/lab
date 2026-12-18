@@ -4,13 +4,13 @@
 
 namespace workshop
 {
-class Bay
+class Bay//ремонтный пост, место в мастерской, где обслуживают автомобиль
 {
   public:
-    int number{};
-    Lift lift;
-    bool busy = false;
-    void occupy(int weight, int day);
-    void freeBay();
+    int number{};//ID
+    Lift lift;//подъёмник
+    bool busy = false;//признак занятости
+    void occupy(int weight, int day);//занимает пост
+    void freeBay();//освобождает пост после ремонта
 };
 } // namespace workshop

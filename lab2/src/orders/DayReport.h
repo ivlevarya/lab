@@ -4,7 +4,7 @@
 
 namespace workshop
 {
-class DayReport
+class DayReport//отчёт мастерской за один день
 {
   public:
     int day{}, bookedHours{}, completed{};

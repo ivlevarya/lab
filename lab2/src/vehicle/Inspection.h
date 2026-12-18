@@ -6,7 +6,7 @@
 
 namespace workshop
 {
-class Inspection
+class Inspection//описывает осмотр автомобиля
 {
   public:
     Tire tire;

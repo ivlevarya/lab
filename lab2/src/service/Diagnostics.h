@@ -8,13 +8,15 @@
 
 namespace workshop
 {
-class Diagnostics : public Service
+class Diagnostics : public Service//услуга диагностики автомобиля
 {
-    int baseHours{}, complexHours{}, threshold{};
+    int baseHours{};//длительность обычной диагностики
+    int complexHours{};//полная длительность расширенной диагностики.
+    int threshold{};//число неисправностей, начиная с которого нужна расширенная диагностика
 
   public:
     Diagnostics(int baseHours, int complexHours, int threshold);
-    JobLine quote(const LaborRate &rate, const Inspection &inspection) const override;
-    bool recommended(const Inspection &inspection, const Car &) const override;
+    JobLine quote(const LaborRate &rate, const Inspection &inspection) const override;//вызывает inspection.faults(). Если число неисправностей достигло порога, метод выбирает complexHours, иначе — baseHours
+    bool recommended(const Inspection &inspection, const Car &) const override;//возвращает true при наличии хотя бы одной неисправности
 };
 } // namespace workshop

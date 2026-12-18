@@ -13,12 +13,12 @@ namespace workshop
 class OilChange : public Service
 {
     Oil oil;
-    int hours{};
-    std::string oilType;
+    int hours{};//длительность работы
+    std::string oilType;//тип масла
 
   public:
-    OilChange(Oil oil, int hours, const std::string &oilType);
-    JobLine quote(const LaborRate &rate, const Inspection &) const override;
-    bool recommended(const Inspection &, const Car &car) const override;
+    OilChange(Oil oil, int hours, const std::string &oilType);//сохраняет данные для услуги. oil хранит пробег последней замены, интервал и объём масла.
+    JobLine quote(const LaborRate &rate, const Inspection &) const override;//формирует строку сметы
+    bool recommended(const Inspection &, const Car &car) const override;//вызывает oil.due(car) и проверяет по пробегу, пора ли менять масло
 };
 } // namespace workshop

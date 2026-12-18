@@ -6,14 +6,14 @@
 
 namespace workshop
 {
-class StockReturn
+class StockReturn//возврат запчастей на склад
 {
   public:
-    Part part;
-    int quantity{};
-    std::string reason;
+    Part part;//какую деталь возвращают
+    int quantity{};//сколько штук возвращают
+    std::string reason;//причина возврата, например "Не понадобилась при ремонте"
 
-    void putBack(Bin &bin) const;
-    int credit() const;
+    void putBack(Bin &bin) const;//проверяет, что причина указана и артикул детали совпадает с артикулом ячейки. Затем вызывает bin.receive(quantity), чтобы пополнить остаток
+    int credit() const;//рассчитывает стоимость возвращённых деталей по формуле
 };
 } // namespace workshop

@@ -9,14 +9,15 @@
 
 namespace workshop
 {
-class RepairReport
+class RepairReport//отчёт о выполненном ремонте
 {
   public:
-    Inspection inspection;
-    int mileage{}, day{};
-    std::string notes;
+    Inspection inspection;//итоговый осмотр
+    int mileage{};//пробег после ремонта 
+    int day{};//день завершения
+    std::string notes;//описание работ
 
-    void validate(const Intake &intake, const Slot &slot) const;
-    ServiceRecord record(Car car, int cost) const;
+    void validate(const Intake &intake, const Slot &slot) const;//проверяет отчёт перед завершением ремонта
+    ServiceRecord record(Car car, int cost) const;//создаёт запись для истории обслуживания
 };
 } // namespace workshop

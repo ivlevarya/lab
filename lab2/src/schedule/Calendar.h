@@ -5,12 +5,13 @@
 
 namespace workshop
 {
-class Calendar
+class Calendar//расписание автомастерской
 {
   public:
-    int opens{}, closes{};
-    std::vector<Appointment> visits;
-    void book(const Appointment &visit);
-    int load(int day) const;
+    int opens{};//часы открытия
+    int closes{};//и закрытия
+    std::vector<Appointment> visits;//список записей
+    void book(const Appointment &visit);//добавляет запись, если она действующая, её время корректно и укладывается в часы работы
+    int load(int day) const;//складывает длительность всех действующих записей за выбранный день
 };
 } // namespace workshop
