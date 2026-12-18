@@ -233,6 +233,16 @@ Workflow `Lab 2 - Workshop` собирает приложение и тесты,
 
 ## Отчёт покрытия из консоли
 
+В Windows с установленным OpenCppCoverage соберите цель `coverage` из PowerShell
+в папке `lab2`. Она запустит тесты и откроет HTML-отчёт с диаграммами в браузере.
+
+```powershell
+cmake --build build --config Debug --target coverage
+```
+
+Если папка `build` ещё не настроена, один раз выполните `cmake -S . -B build`.
+Отчёт сохраняется в `build/coverage_report/index.html`.
+
 В Linux или WSL с GCC, CMake и установленным `gcovr` выполните команды из папки `lab2`.
 
 ```sh

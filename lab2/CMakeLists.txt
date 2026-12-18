@@ -93,3 +93,26 @@ target_include_directories(WorkshopTests SYSTEM PRIVATE
 foreach(suite IN ITEMS vehicle schedule inventory service billing workshop console)
   add_test(NAME workshop.${suite} COMMAND WorkshopTests "[${suite}]" --warn NoTests)
 endforeach()
+
+if(WIN32)
+  find_program(OPENCPPCOVERAGE_EXE OpenCppCoverage)
+  if(OPENCPPCOVERAGE_EXE)
+    file(TO_NATIVE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/src" COVERAGE_SOURCES)
+    file(TO_NATIVE_PATH "${CMAKE_CURRENT_BINARY_DIR}/coverage_report" COVERAGE_REPORT_DIR)
+
+    add_custom_target(coverage
+      COMMAND "${OPENCPPCOVERAGE_EXE}"
+        "--sources=${COVERAGE_SOURCES}"
+        "--excluded_sources=*main.cpp"
+        "--export_type=html:${COVERAGE_REPORT_DIR}"
+        -- "$<TARGET_FILE:WorkshopTests>" --warn NoTests
+      COMMAND cmd.exe /c start "" "${COVERAGE_REPORT_DIR}\\index.html"
+      DEPENDS WorkshopTests
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+      COMMENT "Running WorkshopTests and opening the HTML coverage report"
+      VERBATIM
+    )
+  else()
+    message(STATUS "OpenCppCoverage not found. Install it to enable the coverage target.")
+  endif()
+endif()
