@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct JobLine
+class JobLine
 {
+  public:
     std::string description;
     int labor{}, hours{}, grade{};
 

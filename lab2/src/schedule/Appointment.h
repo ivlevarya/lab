@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct Appointment
+class Appointment
 {
+  public:
     Car car;
     Slot slot;
     int bay{};

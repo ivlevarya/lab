@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Payment
+class Payment
 {
+  public:
     int order{}, amount{}, day{};
     PaymentMethod method = PaymentMethod::Cash;
 

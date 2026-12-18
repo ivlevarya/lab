@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct Training
+class Training
 {
+  public:
     std::string topic;
     int level{}, fee{};
     bool eligible(const Mechanic &m) const;

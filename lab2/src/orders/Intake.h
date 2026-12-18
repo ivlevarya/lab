@@ -10,8 +10,9 @@
 
 namespace workshop
 {
-struct Intake
+class Intake
 {
+  public:
     Customer customer;
     Car car;
     Inspection inspection;

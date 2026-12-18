@@ -2,8 +2,9 @@
 
 namespace workshop
 {
-struct Slot
+class Slot
 {
+  public:
     int day{}, start{}, end{};
     void validate() const;
     bool overlaps(const Slot &other) const;

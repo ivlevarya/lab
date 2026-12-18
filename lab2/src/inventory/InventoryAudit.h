@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct InventoryAudit
+class InventoryAudit
 {
+  public:
     std::string sku;
     int counted{}, day{};
 

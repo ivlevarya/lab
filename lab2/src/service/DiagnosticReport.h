@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct DiagnosticReport
+class DiagnosticReport
 {
+  public:
     Inspection inspection;
     Mechanic mechanic;
     int day{};

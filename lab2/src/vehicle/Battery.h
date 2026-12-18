@@ -2,8 +2,9 @@
 
 namespace workshop
 {
-struct Battery
+class Battery
 {
+  public:
     int charge{}, capacity{}, years{};
     bool weak() const;
     int recharge();

@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Bin
+class Bin
 {
+  public:
     Part part;
     int onHand{}, reserved{}, minimum{};
 

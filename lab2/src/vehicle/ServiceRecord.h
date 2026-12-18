@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct ServiceRecord
+class ServiceRecord
 {
+  public:
     Car car;
     int day{}, cost{};
     std::string operation;

@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct DayReport
+class DayReport
 {
+  public:
     int day{}, bookedHours{}, completed{};
     long long cash{}, card{};
 

@@ -2,8 +2,9 @@
 
 namespace workshop
 {
-struct Discount
+class Discount
 {
+  public:
     int percent{}, minimum{}, maximum{};
 
     bool applies(int amount) const;

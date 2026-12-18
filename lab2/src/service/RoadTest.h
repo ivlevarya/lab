@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct RoadTest
+class RoadTest
 {
+  public:
     Car car;
     Inspection inspection;
     int distance{};

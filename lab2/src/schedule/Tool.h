@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Tool
+class Tool
 {
+  public:
     std::string name;
     int uses{}, serviceAfter{};
     bool taken = false;

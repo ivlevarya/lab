@@ -6,8 +6,9 @@
 
 namespace workshop
 {
-struct History
+class History
 {
+  public:
     Car car;
     std::vector<ServiceRecord> records;
     int interval{};

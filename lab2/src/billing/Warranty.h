@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Warranty
+class Warranty
 {
+  public:
     Car car;
     int order{}, issued{}, days{}, distance{};
 

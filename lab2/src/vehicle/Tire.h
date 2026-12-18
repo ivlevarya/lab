@@ -2,8 +2,9 @@
 
 namespace workshop
 {
-struct Tire
+class Tire
 {
+  public:
     int pressure{}, target{}, tread{};
     bool safe() const;
     int inflate();

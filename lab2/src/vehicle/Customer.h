@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Customer
+class Customer
 {
+  public:
     std::string name, phone;
     int limit{};
     bool consent = false;

@@ -2,8 +2,9 @@
 
 namespace workshop
 {
-struct LaborRate
+class LaborRate
 {
+  public:
     int standard{}, advanced{}, emergencyPercent{};
 
     int charge(int hours, int grade) const;

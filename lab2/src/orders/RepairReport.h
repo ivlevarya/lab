@@ -9,8 +9,9 @@
 
 namespace workshop
 {
-struct RepairReport
+class RepairReport
 {
+  public:
     Inspection inspection;
     int mileage{}, day{};
     std::string notes;

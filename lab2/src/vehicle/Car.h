@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Car
+class Car
 {
+  public:
     std::string plate, model;
     int year{}, km{};
     void driveTo(int reading);

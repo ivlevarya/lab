@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Bay
+class Bay
 {
+  public:
     int number{};
     Lift lift;
     bool busy = false;

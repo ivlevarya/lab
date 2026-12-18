@@ -6,8 +6,9 @@
 
 namespace workshop
 {
-struct Inspection
+class Inspection
 {
+  public:
     Tire tire;
     Battery battery;
     Brakes brakes;

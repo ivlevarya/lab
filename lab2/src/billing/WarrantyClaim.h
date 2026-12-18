@@ -6,8 +6,9 @@
 
 namespace workshop
 {
-struct WarrantyClaim
+class WarrantyClaim
 {
+  public:
     Warranty warranty;
     Car current;
     int day{};

@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct Delivery
+class Delivery
 {
+  public:
     Supplier supplier;
     SupplyLine line;
     int orderedDay{}, arrivedDay{};

@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Supplier
+class Supplier
 {
+  public:
     std::string name, phone;
     int leadDays{}, minimumOrder{};
 

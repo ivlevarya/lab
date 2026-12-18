@@ -6,8 +6,9 @@
 
 namespace workshop
 {
-struct Reservation
+class Reservation
 {
+  public:
     StockRequest request;
     ReservationState state = ReservationState::Held;
 

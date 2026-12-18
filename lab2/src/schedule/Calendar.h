@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct Calendar
+class Calendar
 {
+  public:
     int opens{}, closes{};
     std::vector<Appointment> visits;
     void book(const Appointment &visit);

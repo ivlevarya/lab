@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct SupplyLine
+class SupplyLine
 {
+  public:
     Part part;
     int quantity{}, unitCost{};
 

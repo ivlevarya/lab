@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct Part
+class Part
 {
+  public:
     std::string sku, name, model;
     int price{};
 

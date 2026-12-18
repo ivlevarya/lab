@@ -6,8 +6,9 @@
 
 namespace workshop
 {
-struct StockReturn
+class StockReturn
 {
+  public:
     Part part;
     int quantity{};
     std::string reason;

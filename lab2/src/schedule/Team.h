@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Team
+class Team
 {
+  public:
     Mechanic lead, helper;
     int bonus{};
     int payroll() const;

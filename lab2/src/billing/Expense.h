@@ -4,8 +4,9 @@
 
 namespace workshop
 {
-struct Expense
+class Expense
 {
+  public:
     int amount{}, day{};
     std::string reason;
 

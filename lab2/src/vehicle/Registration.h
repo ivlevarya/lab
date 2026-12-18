@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct Registration
+class Registration
 {
+  public:
     Customer owner;
     Car car;
     int expires{};

@@ -6,8 +6,9 @@
 
 namespace workshop
 {
-struct StockRequest
+class StockRequest
 {
+  public:
     Car car;
     std::string sku;
     int order{}, quantity{};

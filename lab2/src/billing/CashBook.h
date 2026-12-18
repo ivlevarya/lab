@@ -7,8 +7,9 @@
 
 namespace workshop
 {
-struct CashBook
+class CashBook
 {
+  public:
     std::vector<Invoice> invoices;
     std::vector<Expense> expenses;
     int openingCash{};

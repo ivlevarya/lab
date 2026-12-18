@@ -2,8 +2,9 @@
 
 namespace workshop
 {
-struct Brakes
+class Brakes
 {
+  public:
     int front{}, rear{}, minimum{};
     bool worn() const;
     void replacePads(int thickness);

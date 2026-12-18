@@ -5,8 +5,9 @@
 
 namespace workshop
 {
-struct Shift
+class Shift
 {
+  public:
     Mechanic worker;
     Slot slot;
     int breakHour{};
