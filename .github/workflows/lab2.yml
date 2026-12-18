@@ -38,10 +38,12 @@ jobs:
           cmake --build build --parallel 2
       - name: Run tests
         run: ctest --test-dir build --output-on-failure --no-tests=error
-      - name: Verify line coverage above 90 percent
+      - name: Generate report and verify line coverage above 90 percent
         run: |
+          mkdir -p build/coverage
           gcovr --root . --filter 'src/' --exclude 'src/main\.cpp$' \
-            --txt --json-summary build/coverage.json build
+            --txt --json-summary build/coverage.json \
+            --html-details build/coverage/index.html build
           python - <<'PY'
           import json
           from pathlib import Path
@@ -50,6 +52,13 @@ jobs:
           if coverage["line_covered"] * 10 <= coverage["line_total"] * 9:
               raise SystemExit("Expected more than 90% line coverage")
           PY
+      - name: Upload Lab 2 coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage-lab2
+          path: lab2/build/coverage/
+          if-no-files-found: warn
       - name: Run Cppcheck
         run: cppcheck --std=c++14 --enable=warning,performance,portability --error-exitcode=1 src/
 

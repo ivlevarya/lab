@@ -218,10 +218,31 @@ ctest --test-dir build -C Release --output-on-failure --no-tests=error
 
 ## Проверки в GitHub Actions
 
-Workflow `Workshop` собирает приложение и тесты, проверяет покрытие строк модели и меню выше 90% и запускает Cppcheck.
+Workflow `Lab 2 - Workshop` собирает приложение и тесты, проверяет покрытие строк модели и меню выше 90% и запускает Cppcheck.
 
 Все тесты находятся в `tests/tests.cpp`. Они используют Catch2 v2 из существующего
 `lab1/task1/game/game/catch.hpp`. CTest запускает семь сценариев по тегам Catch2. Меню
 проверяется через входной и выходной потоки. Файл `src/main.cpp` исключён из покрытия.
 
+Результаты тестов, таблицу покрытия и вывод Cppcheck можно открыть в логах задания
+**Tests, coverage, and static analysis**. Внизу страницы запуска в разделе **Artifacts**
+доступен архив `coverage-lab2`. Распакуйте его и откройте `index.html`, чтобы увидеть
+покрытие по файлам и перейти к отмеченным строкам кода.
+
 Сборка Windows архивирует исполняемый файл со статической средой выполнения MSVC и проверяет запуск из распакованного архива. При отправке тега `lab2-v*` архив публикуется в GitHub Releases после прохождения обоих заданий.
+
+## Отчёт покрытия из консоли
+
+В Linux или WSL с GCC, CMake и установленным `gcovr` выполните команды из папки `lab2`.
+
+```sh
+cmake -S . -B build/coverage-build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -O0 -g"
+cmake --build build/coverage-build --parallel
+ctest --test-dir build/coverage-build --output-on-failure --no-tests=error
+mkdir -p build/coverage
+gcovr --root . --filter 'src/' --exclude 'src/main\.cpp$' \
+  --txt --html-details build/coverage/index.html build/coverage-build
+```
+
+`ctest` выводит результат тестов, а `gcovr` печатает таблицу покрытия и сохраняет
+подробный HTML в `build/coverage/index.html`.
