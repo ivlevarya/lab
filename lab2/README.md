@@ -243,16 +243,6 @@ cmake --build build --config Debug --target coverage
 Если папка `build` ещё не настроена, один раз выполните `cmake -S . -B build`.
 Отчёт сохраняется в `build/coverage_report/index.html`.
 
-В Linux или WSL с GCC, CMake и установленным `gcovr` выполните команды из папки `lab2`.
-
-```sh
-cmake -S . -B build/coverage-build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -O0 -g"
-cmake --build build/coverage-build --parallel
-ctest --test-dir build/coverage-build --output-on-failure --no-tests=error
-mkdir -p build/coverage
-gcovr --root . --filter 'src/' --exclude 'src/main\.cpp$' \
-  --txt --html-details build/coverage/index.html build/coverage-build
-```
 
 `ctest` выводит результат тестов, а `gcovr` печатает таблицу покрытия и сохраняет
 подробный HTML в `build/coverage/index.html`.
